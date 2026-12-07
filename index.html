@@ -4,15 +4,57 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ziwara_collection | Nail Supplies</title>
 <link rel="stylesheet" href="style.css">
+<style>
+.productPhoto,.productInfo h3{cursor:pointer}
+.productPhoto img{transition:transform .25s ease}
+.productCard:hover .productPhoto img{transform:scale(1.04)}
+.viewLink{display:inline-block;font-size:.82rem;color:#7a5c58;text-decoration:underline;margin-bottom:8px;cursor:pointer}
+.pModal{position:fixed;inset:0;background:rgba(28,20,19,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:999}
+.pModal.open{display:flex}
+.pModalBox{background:#fffaf9;border-radius:20px;max-width:760px;width:100%;max-height:90vh;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.pModalClose{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:none;background:#f3e7e4;font-size:20px;cursor:pointer;z-index:2}
+.pModalImg{background:#f7efed;display:flex;align-items:center;justify-content:center;min-height:280px}
+.pModalImg img{width:100%;height:100%;max-height:440px;object-fit:cover;display:block}
+.pModalBody{padding:26px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.pBadge{display:inline-block;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;background:#f3e7e4;color:#6e4f4b;padding:4px 10px;border-radius:999px;width:fit-content}
+.pModalBody h2{margin:6px 0;font-size:1.45rem;line-height:1.25}
+.pModalPrice{font-size:1.25rem;font-weight:700;color:#4a3330}
+.pModalDesc{color:#5f4d4b;line-height:1.6;white-space:pre-line;font-size:.95rem}
+.pModalActions{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.waBtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#25D366;color:#fff !important;border:none;border-radius:999px;padding:11px 18px;font-weight:600;text-decoration:none;cursor:pointer;text-align:center}
+.trustStrip{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:.82rem;color:#6e4f4b}
+.trustStrip span{background:#f7efed;padding:5px 11px;border-radius:999px}
+@media(max-width:680px){.pModalBox{grid-template-columns:1fr}.pModalImg img{max-height:320px}}
+</style>
 </head>
 <body>
 <header class="topbar"><a class="brand" href="#">Ziwara_collection<span>NAIL ART • TOOLS • ESSENTIALS</span></a><nav><a href="#shop">Shop</a><a href="#collections">Collections</a><button class="pill" id="cartOpen">Cart <b id="cartCount">0</b></button></nav></header>
 <main>
-<section class="hero"><div><p class="eyebrow">YOUR NAIL ART DESTINATION</p><h1>Little details.<br><i>Beautiful sets.</i></h1><p class="heroText">Discover nail essentials, creative details and salon favourites — all in one place.</p><a class="button" href="#shop">Explore the collection</a></div><div class="heroArt"><span>✿</span><b>NAIL<br>SUPPLIES</b><span>♡</span></div></section>
+<section class="hero"><div><p class="eyebrow">YOUR NAIL ART DESTINATION</p><h1>Little details.<br><i>Beautiful sets.</i></h1><p class="heroText">Discover nail essentials, creative details and salon favourites — all in one place.</p><a class="button" href="#shop">Explore the collection</a><div class="trustStrip"><span>Cash on Delivery</span><span>Nationwide Shipping</span><span>WhatsApp Order Support</span></div></div><div class="heroArt"><span>✿</span><b>NAIL<br>SUPPLIES</b><span>♡</span></div></section>
 <section id="collections" class="section"><div class="sectionTitle"><div><p class="eyebrow">FIND YOUR FAVOURITES</p><h2>Shop by collection</h2></div></div><div id="categoryChips" class="chips"></div></section>
 <section id="shop" class="section"><div class="sectionTitle"><div><p class="eyebrow">THE GOOD STUFF</p><h2 id="listingTitle">All products</h2></div><input id="search" class="search" placeholder="Search products..."></div><div id="productGrid" class="productGrid"><p class="muted">Loading products…</p></div></section>
 </main>
-<footer><b>Ziwara_collection</b><p>Nail art • Tools • Essentials</p><small>For product questions, contact us through WhatsApp.</small><p><a href="admin.html">Store admin</a></p></footer>
-<div class="shade" id="cartShade"><aside class="drawer"><div class="drawerHead"><h2>Your bag</h2><button class="x" id="cartClose">×</button></div><div id="cartLines"></div><div class="total"><span>Subtotal</span><b id="cartTotal">Rs. 0</b></div><p class="hint">Delivery charges are calculated separately. Add your details to submit your order.</p><form id="checkoutForm" class="stack"><input name="customer_name" placeholder="Your full name" required><input name="phone" placeholder="Phone / WhatsApp number" required><textarea name="address" placeholder="Complete delivery address" required></textarea><textarea name="notes" placeholder="Order notes (optional)"></textarea><button class="button full" type="submit">Place order</button></form><p id="checkoutMessage" class="message"></p></aside></div>
+<footer><b>Ziwara_collection</b><p>Nail art • Tools • Essentials</p><small>For product questions, contact us through WhatsApp.</small><p id="footerWaWrap"></p><p><a href="admin.html">Store admin</a></p></footer>
+
+<div class="pModal" id="productDetailModal" aria-hidden="true">
+  <div class="pModalBox">
+    <button class="pModalClose" id="detailClose" aria-label="Close">×</button>
+    <div class="pModalImg" id="detailImg"></div>
+    <div class="pModalBody">
+      <div>
+        <span class="pBadge" id="detailCat"></span>
+        <h2 id="detailName"></h2>
+        <div class="pModalPrice" id="detailPrice"></div>
+        <p class="pModalDesc" id="detailDesc"></p>
+      </div>
+      <div class="pModalActions">
+        <button class="button full" id="detailAddBtn" type="button">Add to bag</button>
+        <a class="waBtn" id="detailWaBtn" target="_blank" rel="noopener">Ask about this product on WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="shade" id="cartShade"><aside class="drawer"><div class="drawerHead"><h2>Your bag</h2><button class="x" id="cartClose">×</button></div><div id="cartLines"></div><div class="total"><span>Subtotal</span><b id="cartTotal">Rs. 0</b></div><p class="hint">Cash on Delivery available. After placing your order, WhatsApp will open so you can send your order directly to us for fast confirmation.</p><form id="checkoutForm" class="stack"><input name="customer_name" placeholder="Your full name" required><input name="phone" placeholder="Phone / WhatsApp number (e.g. 03001234567)" required><textarea name="address" placeholder="Complete delivery address (House/Street, Area, City)" required></textarea><textarea name="notes" placeholder="Order notes (optional)"></textarea><button class="button full" type="submit">Place order &amp; Send on WhatsApp</button></form><p id="checkoutMessage" class="message"></p><div id="waOrderAction" style="margin-top:10px"></div></aside></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="store.js"></script>
 </body></html>

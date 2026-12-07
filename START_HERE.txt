@@ -1,0 +1,38 @@
+ZIWARA_COLLECTION — VERSION 2 STARTER
+A responsive nail supplies storefront + private admin dashboard.
+
+IMPORTANT
+This version uses Supabase for cloud database, product photo storage, customer orders and admin sign-in.
+That cloud connection must be configured before the live store can operate. The files are prepared, but the site is NOT yet connected to your account or published.
+
+SETUP (one-time)
+1. Create a Supabase account at https://supabase.com/ and create a new project.
+2. In Supabase, open SQL Editor > New query. Copy all of supabase_setup.sql into it and run it.
+3. Open Project Settings > API (or Data API / API Keys, depending on dashboard layout).
+   Copy the Project URL and the anon / publishable public key.
+4. Open config.js. Replace:
+   PASTE_YOUR_SUPABASE_PROJECT_URL_HERE
+   PASTE_YOUR_SUPABASE_ANON_PUBLIC_KEY_HERE
+   Do NOT use or publish a service_role / secret key.
+5. In Supabase > Authentication > Users, add/create your own admin user with your email and a strong password.
+   Do not create a public sign-up page. Only people you create as users should have admin access.
+6. Upload ALL files and the assets folder to the ROOT of a GitHub repository.
+7. In GitHub repository Settings > Pages, choose Deploy from a branch > main > /(root) > Save.
+8. Open the published website. The public store is index.html. The private admin login is /admin.html.
+
+HOW TO USE
+- Visit /admin.html and sign in with the admin email/password you created in Supabase.
+- Products tab > Add product. Enter name, category, PKR price, description and choose a photo from your phone/laptop.
+- Categories tab lets you add more categories.
+- Orders tab shows customer orders and lets you change status.
+- Public customers browse index.html, add items to their bag, enter delivery details and place an order.
+- Product changes and orders are stored in Supabase, so you can use the admin dashboard from phone and laptop.
+
+SECURITY NOTES
+- Never put a Supabase service_role key in config.js or in website files.
+- The anon/publishable key is designed to be used in a browser with Row Level Security policies.
+- This starter's admin policies treat any authenticated Supabase user as an admin. Keep public sign-ups disabled and only create trusted admin accounts yourself.
+- Customer orders contain personal contact and address details. Keep admin credentials private.
+- The customer checkout writes orders to the database; it does not charge cards or process online payments.
+- Free-tier provider limits and policies can change. Check Supabase's current pricing and project pause/storage limits.
+- For a real launch, test a sample order and check that it appears in the admin dashboard before sharing the link widely.

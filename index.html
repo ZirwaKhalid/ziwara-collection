@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ziwara_collection | Nail Supplies</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#">Ziwara_collection<span>NAIL ART • TOOLS • ESSENTIALS</span></a><nav><a href="#shop">Shop</a><a href="#collections">Collections</a><button class="pill" id="cartOpen">Cart <b id="cartCount">0</b></button></nav></header>
+<main>
+<section class="hero"><div><p class="eyebrow">YOUR NAIL ART DESTINATION</p><h1>Little details.<br><i>Beautiful sets.</i></h1><p class="heroText">Discover nail essentials, creative details and salon favourites — all in one place.</p><a class="button" href="#shop">Explore the collection</a></div><div class="heroArt"><span>✿</span><b>NAIL<br>SUPPLIES</b><span>♡</span></div></section>
+<section id="collections" class="section"><div class="sectionTitle"><div><p class="eyebrow">FIND YOUR FAVOURITES</p><h2>Shop by collection</h2></div></div><div id="categoryChips" class="chips"></div></section>
+<section id="shop" class="section"><div class="sectionTitle"><div><p class="eyebrow">THE GOOD STUFF</p><h2 id="listingTitle">All products</h2></div><input id="search" class="search" placeholder="Search products..."></div><div id="productGrid" class="productGrid"><p class="muted">Loading products…</p></div></section>
+</main>
+<footer><b>Ziwara_collection</b><p>Nail art • Tools • Essentials</p><small>For product questions, contact us through WhatsApp.</small><p><a href="admin.html">Store admin</a></p></footer>
+<div class="shade" id="cartShade"><aside class="drawer"><div class="drawerHead"><h2>Your bag</h2><button class="x" id="cartClose">×</button></div><div id="cartLines"></div><div class="total"><span>Subtotal</span><b id="cartTotal">Rs. 0</b></div><p class="hint">Delivery charges are calculated separately. Add your details to submit your order.</p><form id="checkoutForm" class="stack"><input name="customer_name" placeholder="Your full name" required><input name="phone" placeholder="Phone / WhatsApp number" required><textarea name="address" placeholder="Complete delivery address" required></textarea><textarea name="notes" placeholder="Order notes (optional)"></textarea><button class="button full" type="submit">Place order</button></form><p id="checkoutMessage" class="message"></p></aside></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="store.js"></script>
+</body></html>

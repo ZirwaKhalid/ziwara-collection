@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ziwara_collection | Nail Supplies</title>
+<title>Ziwara Collection | Nail Supplies</title>
 <link rel="stylesheet" href="style.css">
 <style>
 .productPhoto,.productInfo h3{cursor:pointer}
@@ -28,13 +28,90 @@
 </style>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="#">Ziwara_collection<span>NAIL ART • TOOLS • ESSENTIALS</span></a><nav><a href="#shop">Shop</a><a href="#collections">Collections</a><button class="pill" id="cartOpen">Cart <b id="cartCount">0</b></button></nav></header>
+<header class="topbar">
+  <a class="brand" href="#">Ziwara Collection<span>NAIL ART • TOOLS • ESSENTIALS</span></a>
+  <nav>
+    <a href="#shop">Shop</a>
+    <a href="#collections">Collections</a>
+    <a href="#reviews">Reviews</a>
+    <button class="pill" id="cartOpen">Cart <b id="cartCount">0</b></button>
+  </nav>
+</header>
+
 <main>
-<section class="hero"><div><p class="eyebrow">YOUR NAIL ART DESTINATION</p><h1>Little details.<br><i>Beautiful sets.</i></h1><p class="heroText">Discover nail essentials, creative details and salon favourites — all in one place.</p><a class="button" href="#shop">Explore the collection</a><div class="trustStrip"><span>50% Advance • 50% COD</span><span>Nationwide Shipping</span><span>WhatsApp Order Support</span></div></div><div class="heroArt"><span>✿</span><b>NAIL<br>SUPPLIES</b><span>♡</span></div></section>
-<section id="collections" class="section"><div class="sectionTitle"><div><p class="eyebrow">FIND YOUR FAVOURITES</p><h2>Shop by collection</h2></div></div><div id="categoryChips" class="chips"></div></section>
-<section id="shop" class="section"><div class="sectionTitle"><div><p class="eyebrow">THE GOOD STUFF</p><h2 id="listingTitle">All products</h2></div><input id="search" class="search" placeholder="Search products..."></div><div id="productGrid" class="productGrid"><p class="muted">Loading products…</p></div></section>
+  <section class="hero">
+    <div>
+      <p class="eyebrow">YOUR NAIL ART DESTINATION</p>
+      <h1>Little details.<br><i>Beautiful sets.</i></h1>
+      <p class="heroText">Discover nail essentials, creative details and salon favourites — all in one place.</p>
+      <a class="button" href="#shop">Explore the collection</a>
+      <div class="trustStrip">
+        <span>50% Advance • 50% COD</span>
+        <span>Nationwide Shipping</span>
+        <span>WhatsApp Order Support</span>
+      </div>
+    </div>
+    <div class="heroArt"><span>✿</span><b>NAIL<br>SUPPLIES</b><span>♡</span></div>
+  </section>
+
+  <section id="collections" class="section">
+    <div class="sectionTitle">
+      <div>
+        <p class="eyebrow">FIND YOUR FAVOURITES</p>
+        <h2>Shop by collection</h2>
+      </div>
+    </div>
+    <div id="categoryChips" class="chips"></div>
+  </section>
+
+  <section id="shop" class="section">
+    <div class="sectionTitle">
+      <div>
+        <p class="eyebrow">THE GOOD STUFF</p>
+        <h2 id="listingTitle">All products</h2>
+      </div>
+      <input id="search" class="search" placeholder="Search products...">
+    </div>
+    <div id="productGrid" class="productGrid"><p class="muted">Loading products…</p></div>
+  </section>
+
+  <section id="reviews" class="section">
+    <div class="sectionTitle">
+      <div>
+        <p class="eyebrow">REAL NAIL SETS &amp; FEEDBACK</p>
+        <h2>Customer Love</h2>
+      </div>
+    </div>
+
+    <div id="reviewsGrid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px; margin-bottom:28px;">
+      <p class="muted">Loading reviews…</p>
+    </div>
+
+    <div style="background:#fffaf9; border:1px solid #f0e1de; border-radius:18px; padding:20px; max-width:540px;">
+      <h3 style="margin-top:0; font-size:1.1rem;">Leave a Review</h3>
+      <form id="reviewForm" class="stack">
+        <input name="customer_name" placeholder="Your name" required>
+        <input name="product_name" placeholder="Product purchased (e.g. Cat-Eye Gel / Press-on Set)">
+        <select name="rating" style="padding:10px; border-radius:10px; border:1px solid #e5d4d0; background:#fff;">
+          <option value="5">★★★★★ (5/5 - Loved it)</option>
+          <option value="4">★★★★☆ (4/5 - Great)</option>
+          <option value="3">★★★☆☆ (3/5 - Good)</option>
+        </select>
+        <textarea name="comment" placeholder="Share your experience with quality, shade, or delivery..." required></textarea>
+        <button class="button" type="submit">Submit Review</button>
+      </form>
+      <p id="reviewMsg" class="message" style="margin-top:8px;"></p>
+    </div>
+  </section>
 </main>
-<footer><b>Ziwara_collection</b><p>Nail art • Tools • Essentials</p><small>For product questions, contact us through WhatsApp.</small><p id="footerWaWrap">
+
+<footer>
+  <b>Ziwara Collection</b>
+  <p>Nail art • Tools • Essentials</p>
+  <small>For product questions, contact us through WhatsApp.</small>
+  <p id="footerWaWrap"></p>
+</footer>
+
 <div class="pModal" id="productDetailModal" aria-hidden="true">
   <div class="pModalBox">
     <button class="pModalClose" id="detailClose" aria-label="Close">×</button>
@@ -54,6 +131,152 @@
   </div>
 </div>
 
-<div class="shade" id="cartShade"><aside class="drawer"><div class="drawerHead"><h2>Your bag</h2><button class="x" id="cartClose">×</button></div><div id="cartLines"></div><div class="total"><span>Subtotal</span><b id="cartTotal">Rs. 0</b></div><p class="hint">Payment Policy: 50% Advance &amp; 50% Cash on Delivery. Delivery charges are calculated separately. After placing your order, WhatsApp will open so you can confirm your order and advance payment details.</p><form id="checkoutForm" class="stack"><input name="customer_name" placeholder="Your full name" required><input name="phone" placeholder="Phone / WhatsApp number (e.g. 03001234567)" required><textarea name="address" placeholder="Complete delivery address (House/Street, Area, City)" required></textarea><textarea name="notes" placeholder="Order notes (optional)"></textarea><button class="button full" type="submit">Place order &amp; Send on WhatsApp</button></form><p id="checkoutMessage" class="message"></p><div id="waOrderAction" style="margin-top:10px"></div></aside></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="store.js"></script>
-</body></html>
+<div class="shade" id="cartShade">
+  <aside class="drawer">
+    <div class="drawerHead">
+      <h2>Your bag</h2>
+      <button class="x" id="cartClose">×</button>
+    </div>
+    <div id="cartLines"></div>
+    <div class="total"><span>Subtotal</span><b id="cartTotal">Rs. 0</b></div>
+
+    <div style="margin: 10px 0; font-size: 0.9rem;">
+      <label for="cityZone" style="display:block; margin-bottom:4px; color:#5f4d4b; font-weight:600;">Delivery Zone</label>
+      <select id="cityZone" style="width:100%; padding:10px; border-radius:10px; border:1px solid #e5d4d0; background:#fff;">
+        <option value="200">Islamabad / Rawalpindi — Rs. 200</option>
+        <option value="250" selected>Other Cities (Nationwide) — Rs. 250</option>
+        <option value="0">Free Delivery (Orders Rs. 3,000+)</option>
+      </select>
+    </div>
+
+    <div style="background:#f7efed; padding:12px; border-radius:12px; margin-bottom:12px; font-size:0.9rem; line-height:1.6;">
+      <div style="display:flex; justify-content:space-between;"><span>Delivery Fee:</span><b id="deliveryFeeDisplay">Rs. 250</b></div>
+      <div style="display:flex; justify-content:space-between; font-size:1rem; border-top:1px solid #e5d4d0; margin-top:6px; padding-top:6px;"><span>Grand Total:</span><b id="grandTotalDisplay">Rs. 250</b></div>
+      <div style="display:flex; justify-content:space-between; color:#7a3e38; margin-top:4px;"><span>50% Advance to Confirm:</span><b id="advanceAmountDisplay">Rs. 125</b></div>
+      <div style="display:flex; justify-content:space-between; color:#5f4d4b;"><span>50% Cash on Delivery:</span><b id="codAmountDisplay">Rs. 125</b></div>
+    </div>
+
+    <p class="hint">Free delivery applies automatically on orders of Rs. 3,000 or more. After placing your order, WhatsApp will open so you can confirm your 50% advance payment.</p>
+
+    <form id="checkoutForm" class="stack">
+      <input name="customer_name" placeholder="Your full name" required>
+      <input name="phone" placeholder="Phone / WhatsApp number (e.g. 03001234567)" required>
+      <textarea name="address" placeholder="Complete delivery address (House/Street, Area, City)" required></textarea>
+      <textarea name="notes" id="orderNotesField" placeholder="Order notes (optional)"></textarea>
+      <button class="button full" type="submit">Place order &amp; Send on WhatsApp</button>
+    </form>
+    <p id="checkoutMessage" class="message"></p>
+    <div id="waOrderAction" style="margin-top:10px"></div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="store.js"></script>
+
+<script>
+// 1. Live Delivery + 50% Advance Calculator
+(function() {
+  const cartTotalEl = document.getElementById('cartTotal');
+  const cityZoneEl = document.getElementById('cityZone');
+  const feeEl = document.getElementById('deliveryFeeDisplay');
+  const grandEl = document.getElementById('grandTotalDisplay');
+  const advEl = document.getElementById('advanceAmountDisplay');
+  const codEl = document.getElementById('codAmountDisplay');
+  const notesEl = document.getElementById('orderNotesField');
+
+  function updateTotals() {
+    const rawText = cartTotalEl.textContent || '0';
+    const subtotal = parseInt(rawText.replace(/[^0-9]/g, ''), 10) || 0;
+
+    let fee = parseInt(cityZoneEl.value, 10) || 0;
+    if (subtotal >= 3000) {
+      fee = 0;
+      cityZoneEl.value = "0";
+    } else if (cityZoneEl.value === "0" && subtotal < 3000) {
+      fee = 250;
+      cityZoneEl.value = "250";
+    }
+
+    const grandTotal = subtotal > 0 ? subtotal + fee : 0;
+    const advance = Math.ceil(grandTotal / 2);
+    const cod = grandTotal - advance;
+
+    feeEl.textContent = subtotal === 0 ? 'Rs. 0' : (fee === 0 ? 'FREE' : `Rs. ${fee.toLocaleString()}`);
+    grandEl.textContent = `Rs. ${grandTotal.toLocaleString()}`;
+    advEl.textContent = `Rs. ${advance.toLocaleString()}`;
+    codEl.textContent = `Rs. ${cod.toLocaleString()}`;
+  }
+
+  cityZoneEl.addEventListener('change', updateTotals);
+  const observer = new MutationObserver(updateTotals);
+  observer.observe(cartTotalEl, { childList: true, characterData: true, subtree: true });
+
+  document.getElementById('checkoutForm').addEventListener('submit', function() {
+    const summary = `[Delivery: ${feeEl.textContent} | Total: ${grandEl.textContent} | 50% Advance: ${advEl.textContent}]`;
+    if (!notesEl.value.includes('50% Advance:')) {
+      notesEl.value = (notesEl.value ? notesEl.value + ' ' : '') + summary;
+    }
+  });
+})();
+
+// 2. Customer Reviews Loader & Submission
+(async function() {
+  const client = window.supabaseClient || window.sb || window.db || window._supabase;
+  const grid = document.getElementById('reviewsGrid');
+  const form = document.getElementById('reviewForm');
+  const msg = document.getElementById('reviewMsg');
+
+  if (!client) {
+    grid.innerHTML = '<p class="muted">Connect your Supabase client variable in config.js to display reviews.</p>';
+    return;
+  }
+
+  async function loadReviews() {
+    const { data, error } = await client
+      .from('reviews')
+      .select('*')
+      .eq('approved', true)
+      .order('created_at', { ascending: false })
+      .limit(6);
+
+    if (error || !data || data.length === 0) {
+      grid.innerHTML = '<p class="muted">No reviews yet — be the first to share your nail look!</p>';
+      return;
+    }
+
+    grid.innerHTML = data.map(r => `
+      <div style="background:#fffaf9; border:1px solid #f0e1de; border-radius:16px; padding:18px;">
+        <div style="color:#d48c46; font-size:1rem; margin-bottom:6px;">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
+        <p style="color:#4a3330; font-size:0.94rem; line-height:1.5; margin:0 0 10px;">"${r.comment}"</p>
+        <strong style="font-size:0.88rem; color:#6e4f4b;">${r.customer_name}</strong>
+        ${r.product_name ? `<div style="font-size:0.78rem; color:#8c6d69;">Verified buyer • ${r.product_name}</div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const payload = {
+      customer_name: fd.get('customer_name').trim(),
+      product_name: fd.get('product_name').trim(),
+      rating: parseInt(fd.get('rating'), 10),
+      comment: fd.get('comment').trim(),
+      approved: false
+    };
+
+    const { error } = await client.from('reviews').insert([payload]);
+    if (error) {
+      msg.textContent = 'Could not submit review right now. Please try again.';
+    } else {
+      msg.textContent = 'Thank you! Your review has been submitted and will appear once approved.';
+      form.reset();
+    }
+  });
+
+  loadReviews();
+})();
+</script>
+</body>
+</html>

@@ -268,49 +268,56 @@
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
     msg.textContent = 'Submitting your review...';
-    const fd = new FormData(form);
-    const photoFile = fd.get('photo');
-    let photoUrl = null;
 
-    if (photoFile && photoFile.size > 0) {
-      if (photoFile.size > 5 * 1024 * 1024) {
-        msg.textContent = 'Please choose an image smaller than 5MB.';
-        return;
+    try {
+      const fd = new FormData(form);
+      const photoFile = fd.get('photo');
+      let photoUrl = null;
+
+      if (photoFile && photoFile.size > 0) {
+        if (photoFile.size > 5 * 1024 * 1024) {
+          msg.textContent = 'Please choose an image smaller than 5MB.';
+          return;
+        }
+        const ext = (photoFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+
+        const { error: uploadErr } = await client.storage
+          .from('review-photos')
+          .upload(fileName, photoFile, { contentType: photoFile.type });
+
+        if (uploadErr) {
+          msg.textContent = 'Photo upload error: ' + uploadErr.message;
+          return;
+        }
+
+        const { data: pub } = client.storage
+          .from('review-photos')
+          .getPublicUrl(fileName);
+        photoUrl = pub.publicUrl;
       }
-      const ext = photoFile.name.split('.').pop();
-      const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
 
-      const { error: uploadErr } = await client.storage
-        .from('review-photos')
-        .upload(fileName, photoFile);
+      const payload = {
+        customer_name: fd.get('customer_name').trim(),
+        product_name: fd.get('product_name').trim(),
+        rating: parseInt(fd.get('rating'), 10),
+        comment: fd.get('comment').trim(),
+        photo_url: photoUrl,
+        approved: false
+      };
 
-      if (uploadErr) {
-        msg.textContent = 'Photo upload failed. Please try again.';
-        return;
+      const { error } = await client.from('reviews').insert([payload]);
+      if (error) {
+        msg.textContent = 'Error: ' + error.message;
+      } else {
+        msg.textContent = 'Thank you! Your review has been submitted and will appear once approved.';
+        form.reset();
       }
-
-      const { data: pub } = client.storage
-        .from('review-photos')
-        .getPublicUrl(fileName);
-      photoUrl = pub.publicUrl;
-    }
-
-    const payload = {
-      customer_name: fd.get('customer_name').trim(),
-      product_name: fd.get('product_name').trim(),
-      rating: parseInt(fd.get('rating'), 10),
-      comment: fd.get('comment').trim(),
-      photo_url: photoUrl,
-      approved: false
-    };
-
-    const { error } = await client.from('reviews').insert([payload]);
-    if (error) {
-      msg.textContent = 'Could not submit review right now. Please try again.';
-    } else {
-      msg.textContent = 'Thank you! Your review has been submitted and will appear once approved.';
-      form.reset();
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
   });
 

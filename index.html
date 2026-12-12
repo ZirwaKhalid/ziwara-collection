@@ -222,7 +222,10 @@
 
 // 2. Customer Reviews Loader & Submission
 (async function() {
-  const client = window.supabaseClient || window.sb || window.db || window._supabase;
+  const cfg = window.ZIWARA_CONFIG || {};
+const client = window.supabase && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY
+  ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
+  : null;
   const grid = document.getElementById('reviewsGrid');
   const form = document.getElementById('reviewForm');
   const msg = document.getElementById('reviewMsg');

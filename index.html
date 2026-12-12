@@ -98,6 +98,10 @@
           <option value="3">★★★☆☆ (3/5 - Good)</option>
         </select>
         <textarea name="comment" placeholder="Share your experience with quality, shade, or delivery..." required></textarea>
+        <label style="font-size:0.85rem; color:#6e4f4b;">
+          Add a photo of your nails (optional):
+          <input type="file" name="photo" accept="image/*" style="margin-top:4px; width:100%;">
+        </label>
         <button class="button" type="submit">Submit Review</button>
       </form>
       <p id="reviewMsg" class="message" style="margin-top:8px;"></p>
@@ -220,18 +224,19 @@
   });
 })();
 
-// 2. Customer Reviews Loader & Submission
+// 2. Customer Reviews Loader & Submission (with Photo Upload)
 (async function() {
   const cfg = window.ZIWARA_CONFIG || {};
-const client = window.supabase && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY
-  ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
-  : null;
+  const client = window.supabase && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY
+    ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
+    : null;
+
   const grid = document.getElementById('reviewsGrid');
   const form = document.getElementById('reviewForm');
   const msg = document.getElementById('reviewMsg');
 
   if (!client) {
-    grid.innerHTML = '<p class="muted">Connect your Supabase client variable in config.js to display reviews.</p>';
+    grid.innerHTML = '<p class="muted">Reviews unavailable right now.</p>';
     return;
   }
 
@@ -249,23 +254,54 @@ const client = window.supabase && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY
     }
 
     grid.innerHTML = data.map(r => `
-      <div style="background:#fffaf9; border:1px solid #f0e1de; border-radius:16px; padding:18px;">
-        <div style="color:#d48c46; font-size:1rem; margin-bottom:6px;">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
-        <p style="color:#4a3330; font-size:0.94rem; line-height:1.5; margin:0 0 10px;">"${r.comment}"</p>
-        <strong style="font-size:0.88rem; color:#6e4f4b;">${r.customer_name}</strong>
-        ${r.product_name ? `<div style="font-size:0.78rem; color:#8c6d69;">Verified buyer • ${r.product_name}</div>` : ''}
+      <div style="background:#fffaf9; border:1px solid #f0e1de; border-radius:16px; padding:18px; display:flex; flex-direction:column; gap:8px;">
+        ${r.photo_url ? `<img src="${r.photo_url}" alt="Customer nail photo" style="width:100%; height:200px; object-fit:cover; border-radius:12px;">` : ''}
+        <div style="color:#d48c46; font-size:1rem;">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
+        <p style="color:#4a3330; font-size:0.94rem; line-height:1.5; margin:0;">"${r.comment}"</p>
+        <div>
+          <strong style="font-size:0.88rem; color:#6e4f4b;">${r.customer_name}</strong>
+          ${r.product_name ? `<div style="font-size:0.78rem; color:#8c6d69;">Verified buyer • ${r.product_name}</div>` : ''}
+        </div>
       </div>
     `).join('');
   }
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    msg.textContent = 'Submitting your review...';
     const fd = new FormData(form);
+    const photoFile = fd.get('photo');
+    let photoUrl = null;
+
+    if (photoFile && photoFile.size > 0) {
+      if (photoFile.size > 5 * 1024 * 1024) {
+        msg.textContent = 'Please choose an image smaller than 5MB.';
+        return;
+      }
+      const ext = photoFile.name.split('.').pop();
+      const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+
+      const { error: uploadErr } = await client.storage
+        .from('review-photos')
+        .upload(fileName, photoFile);
+
+      if (uploadErr) {
+        msg.textContent = 'Photo upload failed. Please try again.';
+        return;
+      }
+
+      const { data: pub } = client.storage
+        .from('review-photos')
+        .getPublicUrl(fileName);
+      photoUrl = pub.publicUrl;
+    }
+
     const payload = {
       customer_name: fd.get('customer_name').trim(),
       product_name: fd.get('product_name').trim(),
       rating: parseInt(fd.get('rating'), 10),
       comment: fd.get('comment').trim(),
+      photo_url: photoUrl,
       approved: false
     };
 

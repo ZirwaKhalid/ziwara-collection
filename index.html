@@ -512,17 +512,17 @@ header, main, footer {
     <div style="margin: 10px 0; font-size: 0.9rem;">
       <label for="cityZone" style="display:block; margin-bottom:4px; color:#5f4d4b; font-weight:600;">Delivery Zone (All Pakistan)</label>
       <select id="cityZone" style="width:100%; padding:10px; border-radius:10px; border:1px solid #e5d4d0; background:#fff;">
-        <option value="300">Islamabad / Rawalpindi — Rs. 300</option>
-        <option value="400" selected>Other Cities (All Pakistan) — Rs. 400</option>
+        <option value="250">Islamabad / Rawalpindi — Rs. 250</option>
+        <option value="350" selected>Other Cities (All Pakistan) — Rs. 350</option>
         <option value="0">Free Delivery (Orders Rs. 10,000+)</option>
       </select>
     </div>
 
     <div style="background:#f7efed; padding:12px; border-radius:12px; margin-bottom:12px; font-size:0.9rem; line-height:1.6;">
-      <div style="display:flex; justify-content:space-between;"><span>Delivery Fee:</span><b id="deliveryFeeDisplay">Rs. 400</b></div>
-      <div style="display:flex; justify-content:space-between; font-size:1rem; border-top:1px solid #e5d4d0; margin-top:6px; padding-top:6px;"><span>Grand Total:</span><b id="grandTotalDisplay">Rs. 400</b></div>
-      <div style="display:flex; justify-content:space-between; color:#7a3e38; margin-top:4px;"><span>50% Advance to Confirm:</span><b id="advanceAmountDisplay">Rs. 200</b></div>
-      <div style="display:flex; justify-content:space-between; color:#5f4d4b;"><span>50% Cash on Delivery:</span><b id="codAmountDisplay">Rs. 200</b></div>
+      <div style="display:flex; justify-content:space-between;"><span>Delivery Fee:</span><b id="deliveryFeeDisplay">Rs. 350</b></div>
+      <div style="display:flex; justify-content:space-between; font-size:1rem; border-top:1px solid #e5d4d0; margin-top:6px; padding-top:6px;"><span>Grand Total:</span><b id="grandTotalDisplay">Rs. 350</b></div>
+      <div style="display:flex; justify-content:space-between; color:#7a3e38; margin-top:4px;"><span>50% Advance to Confirm:</span><b id="advanceAmountDisplay">Rs. 175</b></div>
+      <div style="display:flex; justify-content:space-between; color:#5f4d4b;"><span>50% Cash on Delivery:</span><b id="codAmountDisplay">Rs. 175</b></div>
     </div>
 
     <p class="hint">Free delivery across Pakistan applies automatically on orders of Rs. 10,000 or more. After placing your order, WhatsApp will open so you can confirm your 50% advance payment.</p>
@@ -615,8 +615,8 @@ header, main, footer {
       fee = 0;
       cityZoneEl.value = "0";
     } else if (cityZoneEl.value === "0" && subtotal < 10000) {
-      fee = 400;
-      cityZoneEl.value = "400";
+      fee = 350;
+      cityZoneEl.value = "350";
     }
 
     const grandTotal = subtotal > 0 ? subtotal + fee : 0;
@@ -666,129 +666,3 @@ header, main, footer {
       .limit(6);
 
     if (error || !data || data.length === 0) {
-      grid.innerHTML = '<p class="muted">No reviews yet — be the first to share your nail look!</p>';
-      return;
-    }
-
-    grid.innerHTML = data.map(r => `
-      <div style="background:#fffaf9; border:1px solid #f0e1de; border-radius:16px; padding:18px; display:flex; flex-direction:column; gap:8px;">
-        ${r.photo_url ? `<img src="${r.photo_url}" onclick="window.openFullImage(this.src)" title="Click to view full photo" alt="Customer nail photo" style="width:100%; height:200px; object-fit:contain; background:#f7efed; border-radius:12px; cursor:zoom-in;">` : ''}
-        <div style="color:#d48c46; font-size:1rem;">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
-        <p style="color:#4a3330; font-size:0.94rem; line-height:1.5; margin:0;">"${r.comment}"</p>
-        <div>
-          <strong style="font-size:0.88rem; color:#6e4f4b;">${r.customer_name}</strong>
-          ${r.product_name ? `<div style="font-size:0.78rem; color:#8c6d69;">Verified buyer • ${r.product_name}</div>` : ''}
-        </div>
-      </div>
-    `).join('');
-  }
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const submitBtn = form.querySelector('button[type="submit"]');
-    if (submitBtn) submitBtn.disabled = true;
-    msg.textContent = 'Submitting your review...';
-
-    try {
-      const fd = new FormData(form);
-      const photoFile = fd.get('photo');
-      let photoUrl = null;
-
-      if (photoFile && photoFile.size > 0) {
-        if (photoFile.size > 5 * 1024 * 1024) {
-          msg.textContent = 'Please choose an image smaller than 5MB.';
-          return;
-        }
-        const ext = (photoFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-        const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-
-        const { error: uploadErr } = await client.storage
-          .from('review-photos')
-          .upload(fileName, photoFile, { contentType: photoFile.type });
-
-        if (uploadErr) {
-          msg.textContent = 'Photo upload error: ' + uploadErr.message;
-          return;
-        }
-
-        const { data: pub } = client.storage
-          .from('review-photos')
-          .getPublicUrl(fileName);
-        photoUrl = pub.publicUrl;
-      }
-
-      const payload = {
-        customer_name: fd.get('customer_name').trim(),
-        product_name: fd.get('product_name').trim(),
-        rating: parseInt(fd.get('rating'), 10),
-        comment: fd.get('comment').trim(),
-        photo_url: photoUrl,
-        approved: false
-      };
-
-      const { error } = await client.from('reviews').insert([payload]);
-      if (error) {
-        msg.textContent = 'Error: ' + error.message;
-      } else {
-        msg.textContent = 'Thank you! Your review has been submitted and will appear once approved.';
-        form.reset();
-      }
-    } finally {
-      if (submitBtn) submitBtn.disabled = false;
-    }
-  });
-
-  loadReviews();
-})();
-
-// 3. Smart Auto-Load Fix: Force "All" Category Products to Render on Initial Load
-(function() {
-  let triggered = false;
-
-  function forceLoadAllProducts() {
-    const chipsWrap = document.getElementById('categoryChips');
-    const grid = document.getElementById('productGrid');
-    if (!chipsWrap || !grid) return false;
-
-    const chips = Array.from(chipsWrap.children);
-    if (chips.length === 0) return false;
-
-    const hasCards = grid.querySelector('.productCard') !== null;
-    if (hasCards) return true;
-
-    if (!triggered) {
-      triggered = true;
-      const allChip = chips.find(c => c.textContent.trim().toLowerCase().startsWith('all')) || chips[0];
-      const otherChip = chips.find(c => c !== allChip);
-
-      if (otherChip) {
-        otherChip.click();
-        setTimeout(() => {
-          allChip.click();
-        }, 40);
-      } else if (allChip) {
-        allChip.click();
-      }
-    }
-    return grid.querySelector('.productCard') !== null;
-  }
-
-  const chipsWrap = document.getElementById('categoryChips');
-  if (chipsWrap) {
-    const chipObserver = new MutationObserver(() => {
-      forceLoadAllProducts();
-    });
-    chipObserver.observe(chipsWrap, { childList: true });
-  }
-
-  let tries = 0;
-  const timer = setInterval(() => {
-    tries++;
-    if (forceLoadAllProducts() || tries > 40) {
-      clearInterval(timer);
-    }
-  }, 400);
-})();
-</script>
-</body>
-</html>

@@ -589,7 +589,7 @@ header, main, footer {
           io.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12 });
+    }, { threshold: 0.08 });
     blocks.forEach(b => io.observe(b));
   } else {
     blocks.forEach(b => b.classList.add('visible'));
@@ -741,32 +741,53 @@ header, main, footer {
   loadReviews();
 })();
 
-// 3. Auto-Activate "All" Category on Initial Page Load
+// 3. Smart Auto-Load Fix: Force "All" Category Products to Render on Initial Load
 (function() {
-  function ensureAllProductsVisible() {
-    const grid = document.getElementById('productGrid');
-    const chips = document.querySelectorAll('#categoryChips button, #categoryChips .chip, #categoryChips a');
-    if (!grid || chips.length === 0) return false;
+  let triggered = false;
 
-    const hasCards = grid.querySelector('.productCard');
-    if (!hasCards) {
-      const allChip = Array.from(chips).find(c => c.textContent.trim().toLowerCase().startsWith('all')) || chips[0];
-      if (allChip) {
+  function forceLoadAllProducts() {
+    const chipsWrap = document.getElementById('categoryChips');
+    const grid = document.getElementById('productGrid');
+    if (!chipsWrap || !grid) return false;
+
+    const chips = Array.from(chipsWrap.children);
+    if (chips.length === 0) return false;
+
+    const hasCards = grid.querySelector('.productCard') !== null;
+    if (hasCards) return true;
+
+    if (!triggered) {
+      triggered = true;
+      const allChip = chips.find(c => c.textContent.trim().toLowerCase().startsWith('all')) || chips[0];
+      const otherChip = chips.find(c => c !== allChip);
+
+      if (otherChip) {
+        otherChip.click();
+        setTimeout(() => {
+          allChip.click();
+        }, 40);
+      } else if (allChip) {
         allChip.click();
-        return true;
       }
     }
-    return hasCards !== null;
+    return grid.querySelector('.productCard') !== null;
   }
 
-  let attempts = 0;
-  const interval = setInterval(() => {
-    attempts++;
-    const done = ensureAllProductsVisible();
-    if (done || attempts > 20) {
-      clearInterval(interval);
+  const chipsWrap = document.getElementById('categoryChips');
+  if (chipsWrap) {
+    const chipObserver = new MutationObserver(() => {
+      forceLoadAllProducts();
+    });
+    chipObserver.observe(chipsWrap, { childList: true });
+  }
+
+  let tries = 0;
+  const timer = setInterval(() => {
+    tries++;
+    if (forceLoadAllProducts() || tries > 40) {
+      clearInterval(timer);
     }
-  }, 300);
+  }, 400);
 })();
 </script>
 </body>

@@ -3,8 +3,45 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ziwara Collection | Nail Supplies</title>
+<link rel="icon" href="logo.png.png" type="image/png">
 <link rel="stylesheet" href="style.css">
 <style>
+/* --- CIRCULAR LOGO STYLING --- */
+.logoCircle {
+  border-radius: 50%;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #faf6f2;
+  flex-shrink: 0;
+}
+.logoCircle img {
+  width: 112%;
+  height: 112%;
+  object-fit: cover;
+  display: block;
+}
+.splashLogo {
+  width: 132px;
+  height: 132px;
+  margin-bottom: 14px;
+  border: 3px solid rgba(184, 139, 102, 0.35);
+  box-shadow: 0 14px 35px rgba(122, 85, 80, 0.18);
+  animation: splashPulse 2s ease-in-out infinite;
+}
+.navBrandWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.navLogo {
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid #e5d4d0;
+  box-shadow: 0 3px 10px rgba(110, 79, 75, 0.1);
+}
+
 /* --- 1. STARTING PREVIEW / SPLASH SCREEN --- */
 #ziwaraSplash {
   position: fixed;
@@ -25,23 +62,17 @@
   visibility: hidden;
   pointer-events: none;
 }
-.splashIcon {
-  font-size: 2.2rem;
-  color: #b87b73;
-  margin-bottom: 10px;
-  animation: splashPulse 1.8s ease-in-out infinite;
-}
 .splashEyebrow {
   font-size: 0.72rem;
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: #8c635e;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   opacity: 0;
   animation: fadeUpIn 0.7s ease forwards 0.15s;
 }
 .splashTitle {
-  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-size: clamp(1.9rem, 5vw, 3rem);
   font-weight: 700;
   color: #4a3330;
   margin: 0;
@@ -207,8 +238,8 @@ header, main, footer {
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes splashPulse {
-  0%, 100% { transform: scale(1); opacity: 0.85; }
-  50% { transform: scale(1.16); opacity: 1; }
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
 }
 @keyframes gentleFloat {
   0%, 100% { transform: translateY(0px); }
@@ -264,7 +295,9 @@ header, main, footer {
 
 <!-- STARTING PREVIEW / SPLASH SCREEN -->
 <div id="ziwaraSplash" aria-label="Welcome to Ziwara Collection">
-  <div class="splashIcon">✿ ✦ ✿</div>
+  <div class="logoCircle splashLogo">
+    <img src="logo.png.png" alt="Ziwara Collection Logo" onerror="this.parentElement.style.display='none'">
+  </div>
   <div class="splashEyebrow">NAIL ART • TOOLS • ESSENTIALS</div>
   <h1 class="splashTitle">Ziwara Collection</h1>
   <p class="splashSub">Little details. Beautiful sets.</p>
@@ -294,7 +327,12 @@ header, main, footer {
 </div>
 
 <header class="topbar">
-  <a class="brand" href="#">Ziwara Collection<span>NAIL ART • TOOLS • ESSENTIALS</span></a>
+  <a class="brand navBrandWrap" href="#">
+    <span class="logoCircle navLogo">
+      <img src="logo.png.png" alt="Ziwara Collection" onerror="this.parentElement.style.display='none'">
+    </span>
+    <span>Ziwara Collection<span>NAIL ART • TOOLS • ESSENTIALS</span></span>
+  </a>
   <nav>
     <a href="#shop">Shop</a>
     <a href="#collections">Collections</a>

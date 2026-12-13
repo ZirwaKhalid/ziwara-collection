@@ -286,9 +286,9 @@ header, main, footer {
 <!-- MOVING ANNOUNCEMENT BAR -->
 <div class="tickerWrap">
   <div class="tickerTrack">
-    <span>✿ FREE DELIVERY ON ORDERS RS. 3,000+</span>
-    <span>✦ 50% ADVANCE • 50% CASH ON DELIVERY</span>
-    <span>♡ NATIONWIDE SHIPPING ACROSS PAKISTAN</span>
+    <span>✿ FREE DELIVERY ON ORDERS RS. 10,000+</span>
+    <span>✦ ALL PAKISTAN DELIVERY</span>
+    <span>♡ 50% ADVANCE • 50% CASH ON DELIVERY</span>
     <span>✿ WHATSAPP SUPPORT FOR SHADE &amp; ORDER HELP</span>
   </div>
 </div>
@@ -312,7 +312,7 @@ header, main, footer {
       <a class="button" href="#shop">Explore the collection</a>
       <div class="trustStrip">
         <span>50% Advance • 50% COD</span>
-        <span>Nationwide Shipping</span>
+        <span>All Pakistan Delivery</span>
         <span>WhatsApp Order Support</span>
       </div>
     </div>
@@ -410,11 +410,11 @@ header, main, footer {
     <div class="total"><span>Subtotal</span><b id="cartTotal">Rs. 0</b></div>
 
     <div style="margin: 10px 0; font-size: 0.9rem;">
-      <label for="cityZone" style="display:block; margin-bottom:4px; color:#5f4d4b; font-weight:600;">Delivery Zone</label>
+      <label for="cityZone" style="display:block; margin-bottom:4px; color:#5f4d4b; font-weight:600;">Delivery Zone (All Pakistan)</label>
       <select id="cityZone" style="width:100%; padding:10px; border-radius:10px; border:1px solid #e5d4d0; background:#fff;">
         <option value="200">Islamabad / Rawalpindi — Rs. 200</option>
-        <option value="250" selected>Other Cities (Nationwide) — Rs. 250</option>
-        <option value="0">Free Delivery (Orders Rs. 3,000+)</option>
+        <option value="250" selected>Other Cities (All Pakistan) — Rs. 250</option>
+        <option value="0">Free Delivery (Orders Rs. 10,000+)</option>
       </select>
     </div>
 
@@ -425,7 +425,7 @@ header, main, footer {
       <div style="display:flex; justify-content:space-between; color:#5f4d4b;"><span>50% Cash on Delivery:</span><b id="codAmountDisplay">Rs. 125</b></div>
     </div>
 
-    <p class="hint">Free delivery applies automatically on orders of Rs. 3,000 or more. After placing your order, WhatsApp will open so you can confirm your 50% advance payment.</p>
+    <p class="hint">Free delivery across Pakistan applies automatically on orders of Rs. 10,000 or more. After placing your order, WhatsApp will open so you can confirm your 50% advance payment.</p>
 
     <form id="checkoutForm" class="stack">
       <input name="customer_name" placeholder="Your full name" required>
@@ -489,10 +489,10 @@ header, main, footer {
     const subtotal = parseInt(rawText.replace(/[^0-9]/g, ''), 10) || 0;
 
     let fee = parseInt(cityZoneEl.value, 10) || 0;
-    if (subtotal >= 3000) {
+    if (subtotal >= 10000) {
       fee = 0;
       cityZoneEl.value = "0";
-    } else if (cityZoneEl.value === "0" && subtotal < 3000) {
+    } else if (cityZoneEl.value === "0" && subtotal < 10000) {
       fee = 250;
       cityZoneEl.value = "250";
     }

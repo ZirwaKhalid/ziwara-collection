@@ -268,7 +268,7 @@ header, main, footer {
   100% { transform: translateX(-100%); }
 }
 
-/* --- EXISTING STORE STYLES --- */
+/* --- EXISTING STORE STYLES & UNCROPPED FULL IMAGE VIEW --- */
 .productPhoto,.productInfo h3{cursor:pointer}
 .productPhoto img{transition:transform .25s ease}
 .productCard:hover .productPhoto img{transform:scale(1.04)}
@@ -277,8 +277,9 @@ header, main, footer {
 .pModal.open{display:flex}
 .pModalBox{background:#fffaf9;border-radius:20px;max-width:760px;width:100%;max-height:90vh;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.2)}
 .pModalClose{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:none;background:#f3e7e4;font-size:20px;cursor:pointer;z-index:2}
-.pModalImg{background:#f7efed;display:flex;align-items:center;justify-content:center;min-height:280px}
-.pModalImg img{width:100%;height:100%;max-height:440px;object-fit:cover;display:block}
+.pModalImg{background:#f7efed;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:280px;padding:14px;position:relative;cursor:zoom-in}
+.pModalImg img{width:100%;height:auto;max-height:460px;object-fit:contain;border-radius:12px;display:block}
+.zoomHint{font-size:0.75rem;color:#7a5c58;margin-top:8px;background:rgba(255,255,255,0.85);padding:3px 10px;border-radius:999px}
 .pModalBody{padding:26px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
 .pBadge{display:inline-block;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;background:#f3e7e4;color:#6e4f4b;padding:4px 10px;border-radius:999px;width:fit-content}
 .pModalBody h2{margin:6px 0;font-size:1.45rem;line-height:1.25}
@@ -288,7 +289,46 @@ header, main, footer {
 .waBtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#25D366;color:#fff !important;border:none;border-radius:999px;padding:11px 18px;font-weight:600;text-decoration:none;cursor:pointer;text-align:center}
 .trustStrip{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:.82rem;color:#6e4f4b}
 .trustStrip span{background:#f7efed;padding:5px 11px;border-radius:999px}
-@media(max-width:680px){.pModalBox{grid-template-columns:1fr}.pModalImg img{max-height:320px}}
+
+/* --- FULL-SCREEN IMAGE LIGHTBOX --- */
+.imgLightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 12, 11, 0.9);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 10000;
+  cursor: zoom-out;
+}
+.imgLightbox.open {
+  display: flex;
+}
+.imgLightbox img {
+  max-width: 95vw;
+  max-height: 90vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+.imgLightboxClose {
+  position: fixed;
+  top: 16px;
+  right: 18px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: #fffaf9;
+  color: #4a3330;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+@media(max-width:680px){.pModalBox{grid-template-columns:1fr}.pModalImg img{max-height:360px}}
 </style>
 </head>
 <body>
@@ -422,7 +462,10 @@ header, main, footer {
 <div class="pModal" id="productDetailModal" aria-hidden="true">
   <div class="pModalBox">
     <button class="pModalClose" id="detailClose" aria-label="Close">×</button>
-    <div class="pModalImg" id="detailImg"></div>
+    <div class="pModalImg" id="detailImgWrap" title="Click to view full screen">
+      <div id="detailImg"></div>
+      <span class="zoomHint">🔍 Tap image to view full size</span>
+    </div>
     <div class="pModalBody">
       <div>
         <span class="pBadge" id="detailCat"></span>
@@ -436,6 +479,12 @@ header, main, footer {
       </div>
     </div>
   </div>
+</div>
+
+<!-- FULL-SCREEN LIGHTBOX FOR ANY IMAGE -->
+<div class="imgLightbox" id="imgLightbox" aria-hidden="true">
+  <button class="imgLightboxClose" id="lightboxClose" aria-label="Close full image">×</button>
+  <img id="lightboxImg" src="" alt="Full product view">
 </div>
 
 <div class="shade" id="cartShade">
@@ -482,7 +531,7 @@ header, main, footer {
 <script src="store.js"></script>
 
 <script>
-// 0. Brand Splash Screen & Smooth Scroll Reveal
+// 0. Brand Splash Screen, Full-Screen Lightbox & Smooth Scroll Reveal
 (function() {
   const splash = document.getElementById('ziwaraSplash');
   const skipBtn = document.getElementById('skipSplashBtn');
@@ -495,6 +544,28 @@ header, main, footer {
 
   setTimeout(closeSplash, 2200);
   if (skipBtn) skipBtn.addEventListener('click', closeSplash);
+
+  // Full-Screen Lightbox for Product Modal Image & Review Photos
+  const lightbox = document.getElementById('imgLightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const detailImgWrap = document.getElementById('detailImgWrap');
+
+  window.openFullImage = function(src) {
+    if (!src) return;
+    lightboxImg.src = src;
+    lightbox.classList.add('open');
+  };
+
+  if (detailImgWrap) {
+    detailImgWrap.addEventListener('click', () => {
+      const img = detailImgWrap.querySelector('img');
+      if (img && img.src) window.openFullImage(img.src);
+    });
+  }
+
+  if (lightbox) {
+    lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
+  }
 
   const blocks = document.querySelectorAll('.revealBlock');
   if ('IntersectionObserver' in window) {
@@ -588,7 +659,7 @@ header, main, footer {
 
     grid.innerHTML = data.map(r => `
       <div style="background:#fffaf9; border:1px solid #f0e1de; border-radius:16px; padding:18px; display:flex; flex-direction:column; gap:8px;">
-        ${r.photo_url ? `<img src="${r.photo_url}" alt="Customer nail photo" style="width:100%; height:200px; object-fit:cover; border-radius:12px;">` : ''}
+        ${r.photo_url ? `<img src="${r.photo_url}" onclick="window.openFullImage(this.src)" title="Click to view full photo" alt="Customer nail photo" style="width:100%; height:200px; object-fit:cover; border-radius:12px; cursor:zoom-in;">` : ''}
         <div style="color:#d48c46; font-size:1rem;">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
         <p style="color:#4a3330; font-size:0.94rem; line-height:1.5; margin:0;">"${r.comment}"</p>
         <div>

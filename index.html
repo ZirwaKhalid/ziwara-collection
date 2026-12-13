@@ -5,6 +5,239 @@
 <title>Ziwara Collection | Nail Supplies</title>
 <link rel="stylesheet" href="style.css">
 <style>
+/* --- 1. STARTING PREVIEW / SPLASH SCREEN --- */
+#ziwaraSplash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: radial-gradient(circle at 30% 20%, #fff6f4 0%, #f7e6e2 55%, #edd5cf 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s;
+}
+#ziwaraSplash.hide {
+  opacity: 0;
+  transform: scale(1.04);
+  visibility: hidden;
+  pointer-events: none;
+}
+.splashIcon {
+  font-size: 2.2rem;
+  color: #b87b73;
+  margin-bottom: 10px;
+  animation: splashPulse 1.8s ease-in-out infinite;
+}
+.splashEyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #8c635e;
+  margin-bottom: 8px;
+  opacity: 0;
+  animation: fadeUpIn 0.7s ease forwards 0.15s;
+}
+.splashTitle {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 700;
+  color: #4a3330;
+  margin: 0;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  animation: fadeUpIn 0.8s ease forwards 0.3s;
+}
+.splashSub {
+  font-style: italic;
+  color: #7a5550;
+  font-size: 1.05rem;
+  margin: 8px 0 22px;
+  opacity: 0;
+  animation: fadeUpIn 0.8s ease forwards 0.45s;
+}
+.splashBarWrap {
+  width: 210px;
+  height: 3px;
+  background: rgba(122, 85, 80, 0.18);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.splashBarFill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #b87b73, #d48c46, #7a4e48);
+  border-radius: 999px;
+  animation: fillLoader 2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.splashSkip {
+  margin-top: 18px;
+  background: transparent;
+  border: 1px solid rgba(110, 79, 75, 0.3);
+  color: #6e4f4b;
+  font-size: 0.78rem;
+  padding: 6px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: background 0.2s;
+}
+.splashSkip:hover {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+/* --- 2. MOVING ANNOUNCEMENT TICKER BAR --- */
+.tickerWrap {
+  background: #6e4f4b;
+  color: #fffaf9;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 7px 0;
+  position: relative;
+  z-index: 2;
+}
+.tickerTrack {
+  display: inline-block;
+  padding-left: 100%;
+  animation: marqueeScroll 24s linear infinite;
+}
+.tickerTrack span {
+  margin: 0 28px;
+}
+
+/* --- 3. MOVING VISUALS & AMBIENT SPARKLES --- */
+.ambientBg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.glowOrb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(55px);
+  opacity: 0.42;
+  animation: floatOrb 14s ease-in-out infinite alternate;
+}
+.glowOrb.orb1 {
+  width: 320px;
+  height: 320px;
+  background: #f5d3cc;
+  top: -60px;
+  right: -50px;
+}
+.glowOrb.orb2 {
+  width: 280px;
+  height: 280px;
+  background: #f9e4d4;
+  bottom: 12%;
+  left: -70px;
+  animation-delay: -5s;
+}
+.sparkleParticle {
+  position: absolute;
+  color: #c58980;
+  opacity: 0.35;
+  font-size: 1rem;
+  animation: driftSparkle 10s linear infinite;
+}
+
+header, main, footer {
+  position: relative;
+  z-index: 1;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+}
+.heroArt {
+  animation: gentleFloat 4.5s ease-in-out infinite;
+  box-shadow: 0 18px 40px rgba(138, 92, 86, 0.14);
+  transition: transform 0.3s ease;
+}
+.heroArt span:first-child {
+  display: inline-block;
+  animation: slowSpin 12s linear infinite;
+}
+.heroArt span:last-child {
+  display: inline-block;
+  animation: splashPulse 2.4s ease-in-out infinite;
+}
+.button {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(110, 79, 75, 0.22);
+}
+.button::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.35), transparent);
+  animation: btnShimmer 3.8s infinite;
+}
+
+.revealBlock {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.revealBlock.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes fillLoader {
+  0% { width: 0%; }
+  100% { width: 100%; }
+}
+@keyframes fadeUpIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes splashPulse {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.16); opacity: 1; }
+}
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes slowSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes floatOrb {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(35px, 28px) scale(1.12); }
+}
+@keyframes driftSparkle {
+  0% { transform: translateY(30px) rotate(0deg); opacity: 0; }
+  20% { opacity: 0.45; }
+  80% { opacity: 0.35; }
+  100% { transform: translateY(-120px) rotate(180deg); opacity: 0; }
+}
+@keyframes btnShimmer {
+  0%, 65% { left: -100%; }
+  100% { left: 160%; }
+}
+@keyframes marqueeScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+/* --- EXISTING STORE STYLES --- */
 .productPhoto,.productInfo h3{cursor:pointer}
 .productPhoto img{transition:transform .25s ease}
 .productCard:hover .productPhoto img{transform:scale(1.04)}
@@ -28,6 +261,38 @@
 </style>
 </head>
 <body>
+
+<!-- STARTING PREVIEW / SPLASH SCREEN -->
+<div id="ziwaraSplash" aria-label="Welcome to Ziwara Collection">
+  <div class="splashIcon">✿ ✦ ✿</div>
+  <div class="splashEyebrow">NAIL ART • TOOLS • ESSENTIALS</div>
+  <h1 class="splashTitle">Ziwara Collection</h1>
+  <p class="splashSub">Little details. Beautiful sets.</p>
+  <div class="splashBarWrap"><div class="splashBarFill"></div></div>
+  <button type="button" class="splashSkip" id="skipSplashBtn">Enter Store →</button>
+</div>
+
+<!-- MOVING AMBIENT BACKGROUND VISUALS -->
+<div class="ambientBg" aria-hidden="true">
+  <div class="glowOrb orb1"></div>
+  <div class="glowOrb orb2"></div>
+  <span class="sparkleParticle" style="left:12%; top:75%; animation-delay:0s;">✦</span>
+  <span class="sparkleParticle" style="left:28%; top:85%; animation-delay:2.5s;">✿</span>
+  <span class="sparkleParticle" style="left:65%; top:80%; animation-delay:1.2s;">♡</span>
+  <span class="sparkleParticle" style="left:84%; top:72%; animation-delay:3.8s;">✦</span>
+  <span class="sparkleParticle" style="left:48%; top:90%; animation-delay:5s;">✿</span>
+</div>
+
+<!-- MOVING ANNOUNCEMENT BAR -->
+<div class="tickerWrap">
+  <div class="tickerTrack">
+    <span>✿ FREE DELIVERY ON ORDERS RS. 3,000+</span>
+    <span>✦ 50% ADVANCE • 50% CASH ON DELIVERY</span>
+    <span>♡ NATIONWIDE SHIPPING ACROSS PAKISTAN</span>
+    <span>✿ WHATSAPP SUPPORT FOR SHADE &amp; ORDER HELP</span>
+  </div>
+</div>
+
 <header class="topbar">
   <a class="brand" href="#">Ziwara Collection<span>NAIL ART • TOOLS • ESSENTIALS</span></a>
   <nav>
@@ -54,7 +319,7 @@
     <div class="heroArt"><span>✿</span><b>NAIL<br>SUPPLIES</b><span>♡</span></div>
   </section>
 
-  <section id="collections" class="section">
+  <section id="collections" class="section revealBlock">
     <div class="sectionTitle">
       <div>
         <p class="eyebrow">FIND YOUR FAVOURITES</p>
@@ -64,7 +329,7 @@
     <div id="categoryChips" class="chips"></div>
   </section>
 
-  <section id="shop" class="section">
+  <section id="shop" class="section revealBlock">
     <div class="sectionTitle">
       <div>
         <p class="eyebrow">THE GOOD STUFF</p>
@@ -75,7 +340,7 @@
     <div id="productGrid" class="productGrid"><p class="muted">Loading products…</p></div>
   </section>
 
-  <section id="reviews" class="section">
+  <section id="reviews" class="section revealBlock">
     <div class="sectionTitle">
       <div>
         <p class="eyebrow">REAL NAIL SETS &amp; FEEDBACK</p>
@@ -179,6 +444,36 @@
 <script src="store.js"></script>
 
 <script>
+// 0. Brand Splash Screen & Smooth Scroll Reveal
+(function() {
+  const splash = document.getElementById('ziwaraSplash');
+  const skipBtn = document.getElementById('skipSplashBtn');
+
+  function closeSplash() {
+    if (splash && !splash.classList.contains('hide')) {
+      splash.classList.add('hide');
+    }
+  }
+
+  setTimeout(closeSplash, 2200);
+  if (skipBtn) skipBtn.addEventListener('click', closeSplash);
+
+  const blocks = document.querySelectorAll('.revealBlock');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    blocks.forEach(b => io.observe(b));
+  } else {
+    blocks.forEach(b => b.classList.add('visible'));
+  }
+})();
+
 // 1. Live Delivery + 50% Advance Calculator
 (function() {
   const cartTotalEl = document.getElementById('cartTotal');

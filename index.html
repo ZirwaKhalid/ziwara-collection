@@ -450,17 +450,17 @@ header, main, footer {
     <div style="margin: 10px 0; font-size: 0.9rem;">
       <label for="cityZone" style="display:block; margin-bottom:4px; color:#5f4d4b; font-weight:600;">Delivery Zone (All Pakistan)</label>
       <select id="cityZone" style="width:100%; padding:10px; border-radius:10px; border:1px solid #e5d4d0; background:#fff;">
-        <option value="200">Islamabad / Rawalpindi — Rs. 200</option>
-        <option value="250" selected>Other Cities (All Pakistan) — Rs. 250</option>
+        <option value="300">Islamabad / Rawalpindi — Rs. 300</option>
+        <option value="400" selected>Other Cities (All Pakistan) — Rs. 400</option>
         <option value="0">Free Delivery (Orders Rs. 10,000+)</option>
       </select>
     </div>
 
     <div style="background:#f7efed; padding:12px; border-radius:12px; margin-bottom:12px; font-size:0.9rem; line-height:1.6;">
-      <div style="display:flex; justify-content:space-between;"><span>Delivery Fee:</span><b id="deliveryFeeDisplay">Rs. 250</b></div>
-      <div style="display:flex; justify-content:space-between; font-size:1rem; border-top:1px solid #e5d4d0; margin-top:6px; padding-top:6px;"><span>Grand Total:</span><b id="grandTotalDisplay">Rs. 250</b></div>
-      <div style="display:flex; justify-content:space-between; color:#7a3e38; margin-top:4px;"><span>50% Advance to Confirm:</span><b id="advanceAmountDisplay">Rs. 125</b></div>
-      <div style="display:flex; justify-content:space-between; color:#5f4d4b;"><span>50% Cash on Delivery:</span><b id="codAmountDisplay">Rs. 125</b></div>
+      <div style="display:flex; justify-content:space-between;"><span>Delivery Fee:</span><b id="deliveryFeeDisplay">Rs. 400</b></div>
+      <div style="display:flex; justify-content:space-between; font-size:1rem; border-top:1px solid #e5d4d0; margin-top:6px; padding-top:6px;"><span>Grand Total:</span><b id="grandTotalDisplay">Rs. 400</b></div>
+      <div style="display:flex; justify-content:space-between; color:#7a3e38; margin-top:4px;"><span>50% Advance to Confirm:</span><b id="advanceAmountDisplay">Rs. 200</b></div>
+      <div style="display:flex; justify-content:space-between; color:#5f4d4b;"><span>50% Cash on Delivery:</span><b id="codAmountDisplay">Rs. 200</b></div>
     </div>
 
     <p class="hint">Free delivery across Pakistan applies automatically on orders of Rs. 10,000 or more. After placing your order, WhatsApp will open so you can confirm your 50% advance payment.</p>
@@ -531,8 +531,8 @@ header, main, footer {
       fee = 0;
       cityZoneEl.value = "0";
     } else if (cityZoneEl.value === "0" && subtotal < 10000) {
-      fee = 250;
-      cityZoneEl.value = "250";
+      fee = 400;
+      cityZoneEl.value = "400";
     }
 
     const grandTotal = subtotal > 0 ? subtotal + fee : 0;

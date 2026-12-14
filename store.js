@@ -6,7 +6,8 @@ const MIN_ORDER_AMOUNT=1200; // Minimum order subtotal across entire website
 // Products with 0% single-stick markup (exact packPrice / packCount)
 const ZERO_MARKUP_PRODUCTS=[
  "150pcs medium almond french tips (5 sticks)",
- "150pcs (5 sticks) short nail tips - wine red almond shaped nail tips"
+ "150pcs (5 sticks) short nail tips - wine red almond shaped nail tips",
+ "150pcs( 5 sticks) almond-shaped ombre yellow nail tips"
 ];
 
 function loadSavedCart(){
@@ -37,8 +38,11 @@ function getStickPricing(p){
  const packCount=match?Math.max(2,parseInt(match[1],10)):5;
  const packPrice=Number(p.price||0);
 
- const normName=String(p.name||"").trim().toLowerCase();
- const isZeroMarkup=ZERO_MARKUP_PRODUCTS.some(z=>normName.includes(z)||z.includes(normName));
+ const normName=String(p.name||"").trim().toLowerCase().replace(/\s+/g," ");
+ const isZeroMarkup=ZERO_MARKUP_PRODUCTS.some(z=>{
+  const normZ=z.trim().toLowerCase().replace(/\s+/g," ");
+  return normName.includes(normZ)||normZ.includes(normName);
+ });
  const markup=isZeroMarkup?1.0:SINGLE_STICK_MARKUP;
 
  const rawSingle=(packPrice/packCount)*markup;

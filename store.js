@@ -3,6 +3,12 @@ const CART_KEY="ziwara_saved_cart_v1";
 const SINGLE_STICK_MARKUP=1.30; // +30% extra price for single stick
 const MIN_ORDER_AMOUNT=1200; // Minimum order subtotal across entire website
 
+// Products with 0% single-stick markup (exact packPrice / packCount)
+const ZERO_MARKUP_PRODUCTS=[
+ "150pcs medium almond french tips (5 sticks)",
+ "150pcs (5 sticks) short nail tips - wine red almond shaped nail tips"
+];
+
 function loadSavedCart(){
  try{
   const raw=localStorage.getItem(CART_KEY);
@@ -30,8 +36,13 @@ function getStickPricing(p){
  const match=text.match(/(\d+)\s*(?:nail\s*)?sticks?/i);
  const packCount=match?Math.max(2,parseInt(match[1],10)):5;
  const packPrice=Number(p.price||0);
- const rawSingle=(packPrice/packCount)*SINGLE_STICK_MARKUP;
- const singlePrice=Math.ceil(rawSingle/5)*5; // Round up to nearest Rs. 5
+
+ const normName=String(p.name||"").trim().toLowerCase();
+ const isZeroMarkup=ZERO_MARKUP_PRODUCTS.some(z=>normName.includes(z)||z.includes(normName));
+ const markup=isZeroMarkup?1.0:SINGLE_STICK_MARKUP;
+
+ const rawSingle=(packPrice/packCount)*markup;
+ const singlePrice=isZeroMarkup?Math.round(rawSingle):(Math.ceil(rawSingle/5)*5);
 
  return {packCount,packPrice,singlePrice};
 }

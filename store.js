@@ -1,6 +1,7 @@
 let sb=null, products=[], categories=[], cart=[], activeCategory="All";
 const CART_KEY="ziwara_saved_cart_v1";
-const SINGLE_STICK_MARKUP=1.25; // +25% extra price for single stick (use 1.20 for +20%)
+const SINGLE_STICK_MARKUP=1.30; // +30% extra price for single stick
+const MIN_ORDER_AMOUNT=1200; // Minimum order subtotal across entire website
 
 function loadSavedCart(){
  try{
@@ -221,9 +222,30 @@ function addCart(id,btn=null){
 }
 
 function renderCart(){
+ const subtotal=cart.reduce((a,x)=>a+x.price*x.qty,0);
  document.getElementById("cartCount").textContent=cart.reduce((a,x)=>a+x.qty,0);
- document.getElementById("cartLines").innerHTML=cart.length?cart.map(p=>`<div class="cartLine"><div><b>${esc(p.name)}</b><br><small>${money(p.price)} each</small><div class="qty"><button onclick="qty('${esc(p.id)}',-1)">−</button> ${p.qty} <button onclick="qty('${esc(p.id)}',1)">+</button></div></div><b>${money(p.price*p.qty)}</b></div>`).join(""):'<p class="muted">Your bag is empty.</p>';
- document.getElementById("cartTotal").textContent=money(cart.reduce((a,x)=>a+x.price*x.qty,0));
+
+ let minBanner="";
+ if(cart.length&&subtotal<MIN_ORDER_AMOUNT){
+  const diff=MIN_ORDER_AMOUNT-subtotal;
+  minBanner=`<div style="background:#fff1ee;border:1px solid #e7b9b0;color:#7a3e38;padding:10px 12px;border-radius:10px;font-size:.84rem;margin-bottom:10px;line-height:1.45;"><b>Minimum Order: ${money(MIN_ORDER_AMOUNT)}</b><br>Please add <b>${money(diff)}</b> more to place your order.</div>`;
+ }
+
+ document.getElementById("cartLines").innerHTML=cart.length?(minBanner+cart.map(p=>`<div class="cartLine"><div><b>${esc(p.name)}</b><br><small>${money(p.price)} each</small><div class="qty"><button onclick="qty('${esc(p.id)}',-1)">−</button> ${p.qty} <button onclick="qty('${esc(p.id)}',1)">+</button></div></div><b>${money(p.price*p.qty)}</b></div>`).join("")):'<p class="muted">Your bag is empty.</p>';
+ document.getElementById("cartTotal").textContent=money(subtotal);
+
+ const submitBtn=document.querySelector("#checkoutForm button[type='submit']");
+ if(submitBtn){
+  if(subtotal>0&&subtotal<MIN_ORDER_AMOUNT){
+   submitBtn.disabled=true;
+   submitBtn.style.opacity="0.55";
+   submitBtn.textContent=`Minimum Order is ${money(MIN_ORDER_AMOUNT)}`;
+  }else{
+   submitBtn.disabled=false;
+   submitBtn.style.opacity="1";
+   submitBtn.textContent="Place order & Send on WhatsApp";
+  }
+ }
 }
 
 function qty(id,d){
@@ -243,8 +265,12 @@ document.getElementById("search").oninput=renderProducts;
 document.getElementById("checkoutForm").onsubmit=async e=>{
  e.preventDefault();
  if(!cart.length){alert("Your bag is empty.");return}
- if(!sb){alert("Store database is not connected yet.");return}
  let f=new FormData(e.target),items=cart.map(p=>({product_id:p.product_id||p.id,name:p.name,price:Number(p.price),quantity:p.qty,line_total:Number(p.price)*p.qty})),subtotal=items.reduce((a,x)=>a+x.line_total,0);
+ if(subtotal<MIN_ORDER_AMOUNT){
+  alert(`Minimum order amount is ${money(MIN_ORDER_AMOUNT)} (excluding delivery). Please add ${money(MIN_ORDER_AMOUNT-subtotal)} more to your bag.`);
+  return;
+ }
+ if(!sb){alert("Store database is not connected yet.");return}
 
  const zoneEl=document.getElementById("cityZone");
  let fee=zoneEl?(parseInt(zoneEl.value,10)||0):350;

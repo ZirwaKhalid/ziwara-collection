@@ -27,13 +27,6 @@ function configured(){return window.ZIWARA_CONFIG && ZIWARA_CONFIG.SUPABASE_URL.
 function getStoreWa(){let d=String(window.ZIWARA_CONFIG?.WHATSAPP_NUMBER||"").replace(/\D/g,"");if(d.startsWith("0"))d="92"+d.slice(1);return d}
 function initClient(){if(configured()&&window.supabase)sb=window.supabase.createClient(ZIWARA_CONFIG.SUPABASE_URL,ZIWARA_CONFIG.SUPABASE_ANON_KEY)}
 
-// Check if product is a direct per-stick item ("Fancy nail stick" title in sticks category)
-function isDirectSingleStick(p){
- const cat=String(p.category||"").toLowerCase();
- const normName=String(p.name||"").trim().toLowerCase().replace(/\s+/g," ");
- return cat.includes("stick") && normName.includes("fancy nail stick");
-}
-
 // Detect if product belongs to Nail Sticks category & calculate pack vs single stick price
 function getStickPricing(p){
  const cat=String(p.category||"").toLowerCase();
@@ -41,14 +34,17 @@ function getStickPricing(p){
  if(!isStickCat)return null;
 
  const normName=String(p.name||"").trim().toLowerCase().replace(/\s+/g," ");
- if(normName.includes("fancy nail stick")){
+ const text=`${p.name||""} ${p.description||""}`;
+ const match=text.match(/(\d+)\s*(?:nail\s*)?sticks?/i);
+ const detectedCount=match?parseInt(match[1],10):5;
+
+ // Direct single stick if title has "fancy nail stick" OR count is explicitly 1 stick
+ if(normName.includes("fancy nail stick")||detectedCount===1){
   const directPrice=Number(p.price||0);
   return {directSingle:true,packCount:1,packPrice:directPrice,singlePrice:directPrice};
  }
 
- const text=`${p.name||""} ${p.description||""}`;
- const match=text.match(/(\d+)\s*(?:nail\s*)?sticks?/i);
- const packCount=match?Math.max(2,parseInt(match[1],10)):5;
+ const packCount=Math.max(2,detectedCount);
  const packPrice=Number(p.price||0);
 
  const isZeroMarkup=ZERO_MARKUP_PRODUCTS.some(z=>{

@@ -27,18 +27,30 @@ function configured(){return window.ZIWARA_CONFIG && ZIWARA_CONFIG.SUPABASE_URL.
 function getStoreWa(){let d=String(window.ZIWARA_CONFIG?.WHATSAPP_NUMBER||"").replace(/\D/g,"");if(d.startsWith("0"))d="92"+d.slice(1);return d}
 function initClient(){if(configured()&&window.supabase)sb=window.supabase.createClient(ZIWARA_CONFIG.SUPABASE_URL,ZIWARA_CONFIG.SUPABASE_ANON_KEY)}
 
+// Check if product is a direct per-stick item ("Fancy nail stick" title in sticks category)
+function isDirectSingleStick(p){
+ const cat=String(p.category||"").toLowerCase();
+ const normName=String(p.name||"").trim().toLowerCase().replace(/\s+/g," ");
+ return cat.includes("stick") && normName.includes("fancy nail stick");
+}
+
 // Detect if product belongs to Nail Sticks category & calculate pack vs single stick price
 function getStickPricing(p){
  const cat=String(p.category||"").toLowerCase();
  const isStickCat=cat.includes("stick");
  if(!isStickCat)return null;
 
+ const normName=String(p.name||"").trim().toLowerCase().replace(/\s+/g," ");
+ if(normName.includes("fancy nail stick")){
+  const directPrice=Number(p.price||0);
+  return {directSingle:true,packCount:1,packPrice:directPrice,singlePrice:directPrice};
+ }
+
  const text=`${p.name||""} ${p.description||""}`;
  const match=text.match(/(\d+)\s*(?:nail\s*)?sticks?/i);
  const packCount=match?Math.max(2,parseInt(match[1],10)):5;
  const packPrice=Number(p.price||0);
 
- const normName=String(p.name||"").trim().toLowerCase().replace(/\s+/g," ");
  const isZeroMarkup=ZERO_MARKUP_PRODUCTS.some(z=>{
   const normZ=z.trim().toLowerCase().replace(/\s+/g," ");
   return normName.includes(normZ)||normZ.includes(normName);
@@ -48,7 +60,7 @@ function getStickPricing(p){
  const rawSingle=(packPrice/packCount)*markup;
  const singlePrice=isZeroMarkup?Math.round(rawSingle):(Math.ceil(rawSingle/5)*5);
 
- return {packCount,packPrice,singlePrice};
+ return {directSingle:false,packCount,packPrice,singlePrice};
 }
 
 async function loadStore(){
@@ -69,6 +81,9 @@ function syncCartWithProducts(){
   const live=products.find(p=>String(p.id)===baseId);
   if(!live)return null;
   const sp=getStickPricing(live);
+  if(sp&&sp.directSingle){
+   return {...live,id:String(live.id),product_id:live.id,name:live.name,price:sp.singlePrice,buy_mode:"direct_single",qty:item.qty};
+  }
   if(item.buy_mode==="single"&&sp){
    return {...live,id:`${live.id}__single`,product_id:live.id,name:`${live.name} (Single Stick)`,price:sp.singlePrice,buy_mode:"single",qty:item.qty};
   }
@@ -83,7 +98,7 @@ function renderCategories(){const el=document.getElementById("categoryChips");co
 function updateCardStickUI(id){
  const p=products.find(x=>String(x.id)===String(id));
  const sp=p?getStickPricing(p):null;
- if(!sp)return;
+ if(!sp||sp.directSingle)return;
  const modeEl=document.getElementById(`mode_${id}`);
  const priceEl=document.getElementById(`price_${id}`);
  const qtyBox=document.getElementById(`qtyBox_${id}`);
@@ -108,7 +123,21 @@ function renderProducts(){
  document.getElementById("listingTitle").textContent=activeCategory==="All"?"All products":activeCategory;
  document.getElementById("productGrid").innerHTML=list.length?list.map(p=>{
   const sp=getStickPricing(p);
-  const stickControls=sp?`
+  let stickControls="";
+  if(sp&&sp.directSingle){
+   stickControls=`
+   <div style="margin:8px 0 6px;">
+    <div id="qtyBox_${p.id}" style="display:flex;align-items:center;justify-content:space-between;background:#f7efed;padding:4px 8px;border-radius:10px;">
+     <span style="font-size:.78rem;color:#6e4f4b;font-weight:600;">Sticks Qty:</span>
+     <div style="display:flex;align-items:center;gap:6px;">
+      <button type="button" onclick="stepCardQty('${p.id}',-1)" style="width:24px;height:24px;border-radius:50%;border:1px solid #d8c2bd;background:#fff;cursor:pointer;font-weight:700;">−</button>
+      <input id="cqty_${p.id}" type="number" min="1" max="20" value="1" readonly style="width:30px;text-align:center;border:none;background:transparent;font-weight:700;font-size:.88rem;color:#4a3330;">
+      <button type="button" onclick="stepCardQty('${p.id}',1)" style="width:24px;height:24px;border-radius:50%;border:1px solid #d8c2bd;background:#fff;cursor:pointer;font-weight:700;">+</button>
+     </div>
+    </div>
+   </div>`;
+  }else if(sp){
+   stickControls=`
    <div style="margin:8px 0 6px;">
     <select id="mode_${p.id}" onchange="updateCardStickUI('${p.id}')" style="width:100%;padding:7px 9px;border-radius:10px;border:1px solid #e5d4d0;background:#fff;font-size:.82rem;color:#4a3330;font-weight:600;">
      <option value="single">Single Stick — ${money(sp.singlePrice)} each</option>
@@ -122,7 +151,8 @@ function renderProducts(){
       <button type="button" onclick="stepCardQty('${p.id}',1)" style="width:24px;height:24px;border-radius:50%;border:1px solid #d8c2bd;background:#fff;cursor:pointer;font-weight:700;">+</button>
      </div>
     </div>
-   </div>`:"";
+   </div>`;
+  }
   const initialPrice=sp?`${money(sp.singlePrice)} / stick`:money(p.price);
   return `<article class="productCard"><div class="productPhoto" onclick="openProduct('${p.id}')">${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}">`:"Product photo"}</div><div class="productInfo"><h3 onclick="openProduct('${p.id}')">${esc(p.name)}</h3><p>${esc(p.description||"")}</p><span class="viewLink" onclick="openProduct('${p.id}')">View details</span>${stickControls}<div class="price" id="price_${p.id}">${initialPrice}</div><button class="addBtn" onclick="addCart('${p.id}',this)">Add to bag</button></div></article>`;
  }).join(""):'<div class="empty">No products found in this collection yet.</div>';
@@ -141,7 +171,28 @@ function openProduct(id){
  const descEl=document.getElementById("detailDesc");
  const baseDesc=p.description||"Salon-quality nail essential from Ziwara Collection.";
 
- if(sp){
+ if(sp&&sp.directSingle){
+  priceEl.innerHTML=`
+   <div style="margin:6px 0 10px;">
+    <div style="font-size:1.1rem;font-weight:700;color:#6e4f4b;margin-bottom:8px;">${money(sp.singlePrice)} / stick</div>
+    <div id="modalQtyWrap" style="display:flex;align-items:center;justify-content:space-between;background:#f7efed;padding:7px 12px;border-radius:12px;font-size:.88rem;">
+     <span style="color:#6e4f4b;font-weight:600;">Select Quantity:</span>
+     <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" id="modalQtyMinus" style="width:28px;height:28px;border-radius:50%;border:1px solid #d8c2bd;background:#fff;cursor:pointer;font-weight:700;">−</button>
+      <span id="modalQtyVal" style="min-width:22px;text-align:center;font-weight:700;">1</span>
+      <button type="button" id="modalQtyPlus" style="width:28px;height:28px;border-radius:50%;border:1px solid #d8c2bd;background:#fff;cursor:pointer;font-weight:700;">+</button>
+     </div>
+    </div>
+    <div id="modalLiveTotal" style="margin-top:8px;font-size:1.15rem;font-weight:700;color:#4a3330;">Total: ${money(sp.singlePrice)}</div>
+   </div>`;
+  descEl.textContent=baseDesc;
+
+  let mQty=1;
+  const qtyVal=document.getElementById("modalQtyVal");
+  const liveTotal=document.getElementById("modalLiveTotal");
+  document.getElementById("modalQtyMinus").onclick=()=>{if(mQty>1){mQty--;qtyVal.textContent=mQty;liveTotal.textContent=`Total: ${money(sp.singlePrice*mQty)}`;}};
+  document.getElementById("modalQtyPlus").onclick=()=>{if(mQty<20){mQty++;qtyVal.textContent=mQty;liveTotal.textContent=`Total: ${money(sp.singlePrice*mQty)}`;}};
+ }else if(sp){
   priceEl.innerHTML=`
    <div style="margin:6px 0 10px;">
     <select id="modalStickMode" style="width:100%;padding:9px 11px;border-radius:12px;border:1px solid #e5d4d0;background:#fff;font-size:.9rem;color:#4a3330;font-weight:600;margin-bottom:8px;">
@@ -184,7 +235,10 @@ function openProduct(id){
  const addBtn=document.getElementById("detailAddBtn");
  addBtn.textContent="Add to bag";
  addBtn.onclick=()=>{
-  if(sp){
+  if(sp&&sp.directSingle){
+   const mQty=parseInt(document.getElementById("modalQtyVal")?.textContent||"1",10)||1;
+   addDirectStick(p,mQty,addBtn);
+  }else if(sp){
    const mMode=document.getElementById("modalStickMode")?.value||"single";
    const mQty=parseInt(document.getElementById("modalQtyVal")?.textContent||"1",10)||1;
    addStickCustom(p,mMode,mMode==="single"?mQty:1,addBtn);
@@ -196,16 +250,30 @@ function openProduct(id){
 
  const wa=getStoreWa(),waBtn=document.getElementById("detailWaBtn");
  if(wa){
-  const priceNote=sp?`Single: ${money(sp.singlePrice)} | Pack: ${money(sp.packPrice)}`:money(p.price);
+  const priceNote=(sp&&!sp.directSingle)?`Single: ${money(sp.singlePrice)} | Pack: ${money(sp.packPrice)}`:money(p.price);
   waBtn.style.display="inline-flex";
   waBtn.href=`https://wa.me/${wa}?text=${encodeURIComponent(`Assalam-o-Alaikum Ziwara Collection! I would like to ask about:\n*${p.name}* (${priceNote})`)}`;
  }else{waBtn.style.display="none"}
  document.getElementById("productDetailModal").classList.add("open");
 }
 
+function addDirectStick(p,qtyToAdd,btn=null){
+ const cartId=String(p.id);
+ const unitPrice=Number(p.price||0);
+ let existing=cart.find(x=>String(x.id)===cartId);
+ if(existing){
+  existing.qty+=qtyToAdd;
+ }else{
+  cart.push({...p,id:cartId,product_id:p.id,name:p.name,price:unitPrice,buy_mode:"direct_single",qty:qtyToAdd});
+ }
+ saveCart();renderCart();
+ if(btn){let orig=btn.textContent;btn.textContent="Added ✓";setTimeout(()=>btn.textContent=orig,900)}
+}
+
 function addStickCustom(p,mode,qtyToAdd,btn=null){
  const sp=getStickPricing(p);
  if(!sp)return;
+ if(sp.directSingle){addDirectStick(p,qtyToAdd,btn);return;}
  const isSingle=mode==="single";
  const cartId=isSingle?`${p.id}__single`:String(p.id);
  const itemName=isSingle?`${p.name} (Single Stick)`:`${p.name} (Full Pack - ${sp.packCount} sticks)`;
@@ -224,6 +292,11 @@ function addStickCustom(p,mode,qtyToAdd,btn=null){
 function addCart(id,btn=null){
  let p=products.find(x=>String(x.id)===String(id));if(!p)return;
  const sp=getStickPricing(p);
+ if(sp&&sp.directSingle){
+  const q=parseInt(document.getElementById(`cqty_${id}`)?.value||"1",10)||1;
+  addDirectStick(p,q,btn);
+  return;
+ }
  if(sp){
   const mode=document.getElementById(`mode_${id}`)?.value||"single";
   const q=mode==="single"?(parseInt(document.getElementById(`cqty_${id}`)?.value||"1",10)||1):1;

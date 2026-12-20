@@ -27,14 +27,16 @@ function configured(){return window.ZIWARA_CONFIG && ZIWARA_CONFIG.SUPABASE_URL.
 function getStoreWa(){let d=String(window.ZIWARA_CONFIG?.WHATSAPP_NUMBER||"").replace(/\D/g,"");if(d.startsWith("0"))d="92"+d.slice(1);return d}
 function initClient(){if(configured()&&window.supabase)sb=window.supabase.createClient(ZIWARA_CONFIG.SUPABASE_URL,ZIWARA_CONFIG.SUPABASE_ANON_KEY)}
 
-// Detect if product belongs to Nail Sticks category (EXCLUDING Stickers & Decals)
+// Detect if product belongs to Nail Sticks category (STRICTLY excluding Stickers, Decals & Sheets)
 function getStickPricing(p){
  const cat=String(p.category||"").toLowerCase();
- const isStickCat=cat.includes("stick") && !cat.includes("sticker") && !cat.includes("decal");
- if(!isStickCat)return null;
-
  const normName=String(p.name||"").trim().toLowerCase().replace(/\s+/g," ");
- const text=`${p.name||""} ${p.description||""}`;
+ const text=`${p.name||""} ${p.description||""}`.toLowerCase();
+
+ if(!cat.includes("stick") || cat.includes("sticker") || cat.includes("decal") || normName.includes("sticker") || normName.includes("decal") || text.includes("sheet")){
+  return null;
+ }
+
  const match=text.match(/(\d+)\s*(?:nail\s*)?sticks?/i);
  const detectedCount=match?parseInt(match[1],10):5;
 

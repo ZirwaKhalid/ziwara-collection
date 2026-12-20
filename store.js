@@ -27,10 +27,10 @@ function configured(){return window.ZIWARA_CONFIG && ZIWARA_CONFIG.SUPABASE_URL.
 function getStoreWa(){let d=String(window.ZIWARA_CONFIG?.WHATSAPP_NUMBER||"").replace(/\D/g,"");if(d.startsWith("0"))d="92"+d.slice(1);return d}
 function initClient(){if(configured()&&window.supabase)sb=window.supabase.createClient(ZIWARA_CONFIG.SUPABASE_URL,ZIWARA_CONFIG.SUPABASE_ANON_KEY)}
 
-// Detect if product belongs to Nail Sticks category & calculate pack vs single stick price
+// Detect if product belongs to Nail Sticks category (EXCLUDING Stickers & Decals)
 function getStickPricing(p){
  const cat=String(p.category||"").toLowerCase();
- const isStickCat=cat.includes("stick");
+ const isStickCat=cat.includes("stick") && !cat.includes("sticker") && !cat.includes("decal");
  if(!isStickCat)return null;
 
  const normName=String(p.name||"").trim().toLowerCase().replace(/\s+/g," ");

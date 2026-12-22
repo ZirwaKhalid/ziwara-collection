@@ -1,6 +1,6 @@
 let sb=null, products=[], categories=[], cart=[], activeCategory="All";
 const CART_KEY="ziwara_saved_cart_v1";
-const SINGLE_STICK_MARKUP=1.30; // +30% extra price for single stick
+const SINGLE_STICK_MARKUP=1.20; // +20% extra price for single stick
 const MIN_ORDER_AMOUNT=1200; // Minimum order subtotal across entire website
 
 // Products with 0% single-stick markup (exact packPrice / packCount)

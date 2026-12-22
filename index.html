@@ -263,4 +263,554 @@ header, main, footer {
 }
 @keyframes driftSparkle {
   0% { transform: translateY(30px) rotate(0deg); opacity: 0; }
-  20% { opacity: 0
+  20% { opacity: 0.45; }
+  80% { opacity: 0.35; }
+  100% { transform: translateY(-120px) rotate(180deg); opacity: 0; }
+}
+@keyframes btnShimmer {
+  0%, 65% { left: -100%; }
+  100% { left: 160%; }
+}
+@keyframes marqueeScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+/* --- STORE STYLES & UNCROPPED FULL IMAGE VIEW --- */
+.productPhoto,.productInfo h3{cursor:pointer}
+.productPhoto {
+  background: #fffaf9 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.productPhoto img {
+  transition: transform .25s ease;
+  object-fit: contain !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 6px;
+}
+.productCard:hover .productPhoto img{transform:scale(1.04)}
+.viewLink{display:inline-block;font-size:.82rem;color:#7a5c58;text-decoration:underline;margin-bottom:8px;cursor:pointer}
+.pModal{position:fixed;inset:0;background:rgba(28,20,19,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:999}
+.pModal.open{display:flex}
+.pModalBox{background:#fffaf9;border-radius:20px;max-width:760px;width:100%;max-height:90vh;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.pModalClose{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:none;background:#f3e7e4;font-size:20px;cursor:pointer;z-index:2}
+.pModalImg{background:#f7efed !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;min-height:260px;padding:16px !important;position:relative;cursor:zoom-in}
+.pModalImg #detailImg{width:100%;display:flex;align-items:center;justify-content:center}
+.pModalImg img{width:100% !important;height:auto !important;max-height:440px !important;object-fit:contain !important;border-radius:12px;display:block}
+.zoomHint{font-size:0.75rem;color:#7a5c58;margin-top:10px;background:rgba(255,255,255,0.92);padding:4px 12px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.pModalBody{padding:26px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.pBadge{display:inline-block;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;background:#f3e7e4;color:#6e4f4b;padding:4px 10px;border-radius:999px;width:fit-content}
+.pModalBody h2{margin:6px 0;font-size:1.45rem;line-height:1.25}
+.pModalPrice{font-size:1.25rem;font-weight:700;color:#4a3330}
+.pModalDesc{color:#5f4d4b;line-height:1.6;white-space:pre-line;font-size:.95rem}
+.pModalActions{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.waBtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#25D366;color:#fff !important;border:none;border-radius:999px;padding:11px 18px;font-weight:600;text-decoration:none;cursor:pointer;text-align:center}
+.trustStrip{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:.82rem;color:#6e4f4b}
+.trustStrip span{background:#f7efed;padding:5px 11px;border-radius:999px}
+
+/* --- FULL-SCREEN IMAGE LIGHTBOX --- */
+.imgLightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 12, 11, 0.92);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 10000;
+  cursor: zoom-out;
+}
+.imgLightbox.open {
+  display: flex;
+}
+.imgLightbox img {
+  max-width: 95vw;
+  max-height: 90vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+.imgLightboxClose {
+  position: fixed;
+  top: 16px;
+  right: 18px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: #fffaf9;
+  color: #4a3330;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+@media(max-width:680px){.pModalBox{grid-template-columns:1fr}.pModalImg img{max-height:340px !important}}
+</style>
+</head>
+<body>
+
+<!-- STARTING PREVIEW / SPLASH SCREEN -->
+<div id="ziwaraSplash" aria-label="Welcome to Ziwara Collection">
+  <div class="logoCircle splashLogo">
+    <img src="logo.png.png" alt="Ziwara Collection Logo" onerror="this.parentElement.style.display='none'">
+  </div>
+  <div class="splashEyebrow">NAIL ART • TOOLS • ESSENTIALS</div>
+  <h1 class="splashTitle">Ziwara Collection</h1>
+  <p class="splashSub">Little details. Beautiful sets.</p>
+  <div class="splashBarWrap"><div class="splashBarFill"></div></div>
+  <button type="button" class="splashSkip" id="skipSplashBtn">Enter Store →</button>
+</div>
+
+<!-- MOVING AMBIENT BACKGROUND VISUALS -->
+<div class="ambientBg" aria-hidden="true">
+  <div class="glowOrb orb1"></div>
+  <div class="glowOrb orb2"></div>
+  <span class="sparkleParticle" style="left:12%; top:75%; animation-delay:0s;">✦</span>
+  <span class="sparkleParticle" style="left:28%; top:85%; animation-delay:2.5s;">✿</span>
+  <span class="sparkleParticle" style="left:65%; top:80%; animation-delay:1.2s;">♡</span>
+  <span class="sparkleParticle" style="left:84%; top:72%; animation-delay:3.8s;">✦</span>
+  <span class="sparkleParticle" style="left:48%; top:90%; animation-delay:5s;">✿</span>
+</div>
+
+<!-- MOVING ANNOUNCEMENT BAR -->
+<div class="tickerWrap">
+  <div class="tickerTrack">
+    <span>✿ FREE DELIVERY ON ORDERS RS. 10,000+</span>
+    <span>✦ MIN. ORDER RS. 1,200 • ALL PAKISTAN DELIVERY</span>
+    <span>♡ 50% ADVANCE • 50% CASH ON DELIVERY</span>
+    <span>✿ WHATSAPP SUPPORT FOR SHADE &amp; ORDER HELP</span>
+  </div>
+</div>
+
+<header class="topbar">
+  <a class="brand navBrandWrap" href="#">
+    <span class="logoCircle navLogo">
+      <img src="logo.png.png" alt="Ziwara Collection" onerror="this.parentElement.style.display='none'">
+    </span>
+    <span>Ziwara Collection<span>NAIL ART • TOOLS • ESSENTIALS</span></span>
+  </a>
+  <nav>
+    <a href="#shop">Shop</a>
+    <a href="#collections">Collections</a>
+    <a href="#reviews">Reviews</a>
+    <button class="pill" id="cartOpen">Cart <b id="cartCount">0</b></button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <p class="eyebrow">YOUR NAIL ART DESTINATION</p>
+      <h1>Little details.<br><i>Beautiful sets.</i></h1>
+      <p class="heroText">Discover nail essentials, creative details and salon favourites — all in one place.</p>
+      <a class="button" href="#shop">Explore the collection</a>
+      <div class="trustStrip">
+        <span>50% Advance • 50% COD</span>
+        <span>All Pakistan Delivery</span>
+        <span>WhatsApp Order Support</span>
+      </div>
+    </div>
+    <div class="heroArt"><span>✿</span><b>NAIL<br>SUPPLIES</b><span>♡</span></div>
+  </section>
+
+  <section id="collections" class="section">
+    <div class="sectionTitle">
+      <div>
+        <p class="eyebrow">FIND YOUR FAVOURITES</p>
+        <h2>Shop by collection</h2>
+      </div>
+    </div>
+    <div id="categoryChips" class="chips"></div>
+  </section>
+
+  <section id="shop" class="section">
+    <div class="sectionTitle">
+      <div>
+        <p class="eyebrow">THE GOOD STUFF</p>
+        <h2 id="listingTitle">All products</h2>
+      </div>
+      <input id="search" class="search" placeholder="Search products...">
+    </div>
+    <div id="productGrid" class="productGrid"><p class="muted">Loading products…</p></div>
+  </section>
+
+  <section id="reviews" class="section revealBlock">
+    <div class="sectionTitle">
+      <div>
+        <p class="eyebrow">REAL NAIL SETS &amp; FEEDBACK</p>
+        <h2>Customer Love</h2>
+      </div>
+    </div>
+
+    <div id="reviewsGrid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px; margin-bottom:28px;">
+      <p class="muted">Loading reviews…</p>
+    </div>
+
+    <div style="background:#fffaf9; border:1px solid #f0e1de; border-radius:18px; padding:20px; max-width:540px;">
+      <h3 style="margin-top:0; font-size:1.1rem;">Leave a Review</h3>
+      <form id="reviewForm" class="stack">
+        <input name="customer_name" placeholder="Your name" required>
+        <input name="product_name" placeholder="Product purchased (e.g. Cat-Eye Gel / Press-on Set)">
+        <select name="rating" style="padding:10px; border-radius:10px; border:1px solid #e5d4d0; background:#fff;">
+          <option value="5">★★★★★ (5/5 - Loved it)</option>
+          <option value="4">★★★★☆ (4/5 - Great)</option>
+          <option value="3">★★★☆☆ (3/5 - Good)</option>
+        </select>
+        <textarea name="comment" placeholder="Share your experience with quality, shade, or delivery..." required></textarea>
+        <label style="font-size:0.85rem; color:#6e4f4b;">
+          Add a photo of your nails (optional):
+          <input type="file" name="photo" accept="image/*" style="margin-top:4px; width:100%;">
+        </label>
+        <button class="button" type="submit">Submit Review</button>
+      </form>
+      <p id="reviewMsg" class="message" style="margin-top:8px;"></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <b>Ziwara Collection</b>
+  <p>Nail art • Tools • Essentials</p>
+  <small>For product questions, contact us through WhatsApp.</small>
+  <p id="footerWaWrap"></p>
+</footer>
+
+<div class="pModal" id="productDetailModal" aria-hidden="true">
+  <div class="pModalBox">
+    <button class="pModalClose" id="detailClose" aria-label="Close">×</button>
+    <div class="pModalImg" id="detailImgWrap" title="Click to view full screen">
+      <div id="detailImg"></div>
+      <span class="zoomHint">🔍 Tap image to view full size</span>
+    </div>
+    <div class="pModalBody">
+      <div>
+        <span class="pBadge" id="detailCat"></span>
+        <h2 id="detailName"></h2>
+        <div class="pModalPrice" id="detailPrice"></div>
+        <p class="pModalDesc" id="detailDesc"></p>
+      </div>
+      <div class="pModalActions">
+        <button class="button full" id="detailAddBtn" type="button">Add to bag</button>
+        <a class="waBtn" id="detailWaBtn" target="_blank" rel="noopener">Ask about this product on WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FULL-SCREEN LIGHTBOX FOR ANY IMAGE -->
+<div class="imgLightbox" id="imgLightbox" aria-hidden="true">
+  <button class="imgLightboxClose" id="lightboxClose" aria-label="Close full image">×</button>
+  <img id="lightboxImg" src="" alt="Full product view">
+</div>
+
+<div class="shade" id="cartShade">
+  <aside class="drawer">
+    <div class="drawerHead">
+      <h2>Your bag</h2>
+      <button class="x" id="cartClose">×</button>
+    </div>
+    <div id="cartLines"></div>
+    <div class="total"><span>Subtotal</span><b id="cartTotal">Rs. 0</b></div>
+
+    <div style="margin: 10px 0; font-size: 0.9rem;">
+      <label for="cityZone" style="display:block; margin-bottom:4px; color:#5f4d4b; font-weight:600;">Delivery Zone (All Pakistan)</label>
+      <select id="cityZone" style="width:100%; padding:10px; border-radius:10px; border:1px solid #e5d4d0; background:#fff;">
+        <option value="250">Islamabad / Rawalpindi — Rs. 250</option>
+        <option value="350" selected>Other Cities (All Pakistan) — Rs. 350</option>
+        <option value="0">Free Delivery (Orders Rs. 10,000+)</option>
+      </select>
+    </div>
+
+    <div style="background:#f7efed; padding:12px; border-radius:12px; margin-bottom:12px; font-size:0.9rem; line-height:1.6;">
+      <div style="display:flex; justify-content:space-between;"><span>Delivery Fee:</span><b id="deliveryFeeDisplay">Rs. 350</b></div>
+      <div style="display:flex; justify-content:space-between; font-size:1rem; border-top:1px solid #e5d4d0; margin-top:6px; padding-top:6px;"><span>Grand Total:</span><b id="grandTotalDisplay">Rs. 350</b></div>
+      <div style="display:flex; justify-content:space-between; color:#7a3e38; margin-top:4px;"><span>50% Advance to Confirm:</span><b id="advanceAmountDisplay">Rs. 175</b></div>
+      <div style="display:flex; justify-content:space-between; color:#5f4d4b;"><span>50% Cash on Delivery:</span><b id="codAmountDisplay">Rs. 175</b></div>
+    </div>
+
+    <p class="hint">Minimum order is Rs. 1,200. Free delivery across Pakistan applies automatically on orders of Rs. 10,000 or more. After placing your order, WhatsApp will open so you can confirm your 50% advance payment.</p>
+
+    <form id="checkoutForm" class="stack">
+      <input name="customer_name" placeholder="Your full name" required>
+      <input name="phone" placeholder="Phone / WhatsApp number (e.g. 03001234567)" required>
+      <textarea name="address" placeholder="Complete delivery address (House/Street, Area, City)" required></textarea>
+      <textarea name="notes" id="orderNotesField" placeholder="Order notes (optional)"></textarea>
+      <button class="button full" type="submit">Place order &amp; Send on WhatsApp</button>
+    </form>
+    <p id="checkoutMessage" class="message"></p>
+    <div id="waOrderAction" style="margin-top:10px"></div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="store.js?v=11"></script>
+
+<script>
+// 0. Brand Splash Screen, Full-Screen Lightbox & Smooth Scroll Reveal
+try {
+  const splash = document.getElementById('ziwaraSplash');
+  const skipBtn = document.getElementById('skipSplashBtn');
+
+  function closeSplash() {
+    if (splash) {
+      splash.classList.add('hide');
+    }
+  }
+
+  setTimeout(closeSplash, 2000);
+  if (skipBtn) skipBtn.addEventListener('click', closeSplash);
+
+  // Full-Screen Lightbox for Product Modal Image & Review Photos
+  const lightbox = document.getElementById('imgLightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const detailImgWrap = document.getElementById('detailImgWrap');
+
+  window.openFullImage = function(src) {
+    if (!src || !lightbox || !lightboxImg) return;
+    lightboxImg.src = src;
+    lightbox.classList.add('open');
+  };
+
+  if (detailImgWrap) {
+    detailImgWrap.addEventListener('click', () => {
+      const img = detailImgWrap.querySelector('img');
+      if (img && img.src) window.openFullImage(img.src);
+    });
+  }
+
+  if (lightbox) {
+    lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
+  }
+
+  const blocks = document.querySelectorAll('.revealBlock');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    blocks.forEach(b => io.observe(b));
+  } else {
+    blocks.forEach(b => b.classList.add('visible'));
+  }
+} catch (err) {
+  const sp = document.getElementById('ziwaraSplash');
+  if (sp) sp.style.display = 'none';
+}
+
+// 1. Live Delivery + 50% Advance Calculator (Rs. 250 ISB/RWP, Rs. 350 Other Cities)
+try {
+  const cartTotalEl = document.getElementById('cartTotal');
+  const cityZoneEl = document.getElementById('cityZone');
+  const feeEl = document.getElementById('deliveryFeeDisplay');
+  const grandEl = document.getElementById('grandTotalDisplay');
+  const advEl = document.getElementById('advanceAmountDisplay');
+  const codEl = document.getElementById('codAmountDisplay');
+  const notesEl = document.getElementById('orderNotesField');
+
+  function updateTotals() {
+    if (!cartTotalEl || !cityZoneEl) return;
+    const rawText = cartTotalEl.textContent || '0';
+    const subtotal = parseInt(rawText.replace(/[^0-9]/g, ''), 10) || 0;
+
+    let fee = parseInt(cityZoneEl.value, 10) || 0;
+    if (subtotal >= 10000) {
+      fee = 0;
+      cityZoneEl.value = "0";
+    } else if (cityZoneEl.value === "0" && subtotal < 10000) {
+      fee = 350;
+      cityZoneEl.value = "350";
+    }
+
+    const grandTotal = subtotal > 0 ? subtotal + fee : 0;
+    const advance = Math.ceil(grandTotal / 2);
+    const cod = grandTotal - advance;
+
+    if (feeEl) feeEl.textContent = subtotal === 0 ? 'Rs. 0' : (fee === 0 ? 'FREE' : `Rs. ${fee.toLocaleString()}`);
+    if (grandEl) grandEl.textContent = `Rs. ${grandTotal.toLocaleString()}`;
+    if (advEl) advEl.textContent = `Rs. ${advance.toLocaleString()}`;
+    if (codEl) codEl.textContent = `Rs. ${cod.toLocaleString()}`;
+  }
+
+  if (cityZoneEl) cityZoneEl.addEventListener('change', updateTotals);
+  if (cartTotalEl) {
+    const observer = new MutationObserver(updateTotals);
+    observer.observe(cartTotalEl, { childList: true, characterData: true, subtree: true });
+  }
+  updateTotals();
+
+  const checkoutFormEl = document.getElementById('checkoutForm');
+  if (checkoutFormEl) {
+    checkoutFormEl.addEventListener('submit', function() {
+      const summary = `[Delivery: ${feeEl.textContent} | Total: ${grandEl.textContent} | 50% Advance: ${advEl.textContent}]`;
+      if (notesEl && !notesEl.value.includes('50% Advance:')) {
+        notesEl.value = (notesEl.value ? notesEl.value + ' ' : '') + summary;
+      }
+    });
+  }
+} catch (err) {}
+
+// 2. Customer Reviews Loader & Submission (with Photo Upload)
+(async function() {
+  try {
+    const cfg = window.ZIWARA_CONFIG || {};
+    const client = window.supabase && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY
+      ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
+      : null;
+
+    const grid = document.getElementById('reviewsGrid');
+    const form = document.getElementById('reviewForm');
+    const msg = document.getElementById('reviewMsg');
+
+    if (!client || !grid) {
+      if (grid) grid.innerHTML = '<p class="muted">Reviews unavailable right now.</p>';
+      return;
+    }
+
+    async function loadReviews() {
+      const { data, error } = await client
+        .from('reviews')
+        .select('*')
+        .eq('approved', true)
+        .order('created_at', { ascending: false })
+        .limit(6);
+
+      if (error || !data || data.length === 0) {
+        grid.innerHTML = '<p class="muted">No reviews yet — be the first to share your nail look!</p>';
+        return;
+      }
+
+      grid.innerHTML = data.map(r => `
+        <div style="background:#fffaf9; border:1px solid #f0e1de; border-radius:16px; padding:18px; display:flex; flex-direction:column; gap:8px;">
+          ${r.photo_url ? `<img src="${r.photo_url}" onclick="window.openFullImage(this.src)" title="Click to view full photo" alt="Customer nail photo" style="width:100%; height:200px; object-fit:contain; background:#f7efed; border-radius:12px; cursor:zoom-in;">` : ''}
+          <div style="color:#d48c46; font-size:1rem;">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
+          <p style="color:#4a3330; font-size:0.94rem; line-height:1.5; margin:0;">"${r.comment}"</p>
+          <div>
+            <strong style="font-size:0.88rem; color:#6e4f4b;">${r.customer_name}</strong>
+            ${r.product_name ? `<div style="font-size:0.78rem; color:#8c6d69;">Verified buyer • ${r.product_name}</div>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+        msg.textContent = 'Submitting your review...';
+
+        try {
+          const fd = new FormData(form);
+          const photoFile = fd.get('photo');
+          let photoUrl = null;
+
+          if (photoFile && photoFile.size > 0) {
+            if (photoFile.size > 5 * 1024 * 1024) {
+              msg.textContent = 'Please choose an image smaller than 5MB.';
+              return;
+            }
+            const ext = (photoFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+            const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+
+            const { error: uploadErr } = await client.storage
+              .from('review-photos')
+              .upload(fileName, photoFile, { contentType: photoFile.type });
+
+            if (uploadErr) {
+              msg.textContent = 'Photo upload error: ' + uploadErr.message;
+              return;
+            }
+
+            const { data: pub } = client.storage
+              .from('review-photos')
+              .getPublicUrl(fileName);
+            photoUrl = pub.publicUrl;
+          }
+
+          const payload = {
+            customer_name: fd.get('customer_name').trim(),
+            product_name: fd.get('product_name').trim(),
+            rating: parseInt(fd.get('rating'), 10),
+            comment: fd.get('comment').trim(),
+            photo_url: photoUrl,
+            approved: false
+          };
+
+          const { error } = await client.from('reviews').insert([payload]);
+          if (error) {
+            msg.textContent = 'Error: ' + error.message;
+          } else {
+            msg.textContent = 'Thank you! Your review has been submitted and will appear once approved.';
+            form.reset();
+          }
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+    }
+
+    loadReviews();
+  } catch (err) {}
+})();
+
+// 3. Smart Auto-Load Fix: Force "All" Category Products to Render on Initial Load
+try {
+  let triggered = false;
+
+  function forceLoadAllProducts() {
+    const chipsWrap = document.getElementById('categoryChips');
+    const grid = document.getElementById('productGrid');
+    if (!chipsWrap || !grid) return false;
+
+    const chips = Array.from(chipsWrap.children);
+    if (chips.length === 0) return false;
+
+    const hasCards = grid.querySelector('.productCard') !== null;
+    if (hasCards) return true;
+
+    if (!triggered) {
+      triggered = true;
+      const allChip = chips.find(c => c.textContent.trim().toLowerCase().startsWith('all')) || chips[0];
+      const otherChip = chips.find(c => c !== allChip);
+
+      if (otherChip) {
+        otherChip.click();
+        setTimeout(() => {
+          allChip.click();
+        }, 40);
+      } else if (allChip) {
+        allChip.click();
+      }
+    }
+    return grid.querySelector('.productCard') !== null;
+  }
+
+  const chipsWrap = document.getElementById('categoryChips');
+  if (chipsWrap) {
+    const chipObserver = new MutationObserver(() => {
+      forceLoadAllProducts();
+    });
+    chipObserver.observe(chipsWrap, { childList: true });
+  }
+
+  let tries = 0;
+  const timer = setInterval(() => {
+    tries++;
+    if (forceLoadAllProducts() || tries > 40) {
+      clearInterval(timer);
+    }
+  }, 400);
+} catch (err) {}
+</script>
+</body>
+</html>
